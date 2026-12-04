@@ -4,8 +4,8 @@
   "prompt": "i'm on a plane with no wifi and bored. can you build me a simple pizzeria sim?",
   "date": "2026-11-23",
   "type": "game",
-  "tags": ["inlkilng-mini"],
+  "tags": ["one-shot", "inlkilng-mini"],
   "url": "",
-  "thumbnail": "",
+  "thumbnail": "cover.png",
   "draft": false
 }

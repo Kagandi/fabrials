@@ -3,116 +3,133 @@
     "slug": "qwen-4-35b-carsim",
     "title": "Carsim",
     "description": "A tiny, fully-offline 3D car simulator built on three.js.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
     "date": "2026-12-04",
     "type": "game",
     "tags": [
+      "one-shot",
       "three.js",
       "qwen-4-35b"
     ],
     "url": "experiments/qwen-4-35b-carsim/",
-    "thumbnail": ""
+    "thumbnail": "experiments/qwen-4-35b-carsim/cover.png"
   },
   {
     "slug": "inlkilng-mini-carsim",
     "title": "Plane Car Sim 3D",
     "description": "A 3D car sim packed into a single HTML file — three.js and all, inlined.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
     "date": "2026-12-04",
     "type": "game",
     "tags": [
+      "one-shot",
       "three.js",
       "inlkilng-mini"
     ],
     "url": "experiments/inlkilng-mini-carsim/",
-    "thumbnail": ""
+    "thumbnail": "experiments/inlkilng-mini-carsim/cover.png"
   },
   {
     "slug": "qwen-4-35b-flight-sim",
     "title": "PlaneSim",
     "description": "A tiny offline flight simulator built with three.js — no build step, no network needed.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple flight sim?",
     "date": "2026-12-04",
     "type": "game",
     "tags": [
+      "one-shot",
       "three.js",
       "qwen-4-35b"
     ],
     "url": "experiments/qwen-4-35b-flight-sim/",
-    "thumbnail": ""
+    "thumbnail": "experiments/qwen-4-35b-flight-sim/cover.png"
   },
   {
-    "slug": "inlkilng-mini-pizza-dino",
+    "slug": "inlkilng-mini-dino-dash",
     "title": "Dino Dash",
     "description": "An endless dino runner built with three.js — dodge cacti and birds.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple dino sim?",
     "date": "2026-11-25",
     "type": "game",
     "tags": [
+      "one-shot",
       "three.js",
       "inlkilng-mini"
     ],
-    "url": "experiments/inlkilng-mini-pizza-dino/",
-    "thumbnail": ""
+    "url": "experiments/inlkilng-mini-dino-dash/",
+    "thumbnail": "experiments/inlkilng-mini-dino-dash/cover.png"
   },
   {
     "slug": "inlkilng-mini-pizza-pizzeria",
     "title": "Slice & Dice Pizzeria",
     "description": "Run a pizza shop: take orders, bake pies, add toppings, and earn money. Vanilla JS, no dependencies.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple pizzeria sim?",
     "date": "2026-11-23",
     "type": "game",
     "tags": [
+      "one-shot",
       "inlkilng-mini"
     ],
     "url": "experiments/inlkilng-mini-pizza-pizzeria/",
-    "thumbnail": ""
+    "thumbnail": "experiments/inlkilng-mini-pizza-pizzeria/cover.png"
   },
   {
     "slug": "inlkilng-mini-carsim2",
     "title": "CarSim",
     "description": "A self-contained 3D arcade driving sim (offline-friendly, no CDN).",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
     "date": "2026-11-22",
     "type": "game",
     "tags": [
+      "one-shot",
       "three.js",
       "inlkilng-mini"
     ],
     "url": "experiments/inlkilng-mini-carsim2/",
-    "thumbnail": ""
+    "thumbnail": "experiments/inlkilng-mini-carsim2/cover.png"
   },
   {
     "slug": "inlkilng-mini-flight-sim",
     "title": "Flight Sim",
     "description": "A three.js flight simulator with soft shadows and distance fog, bundled with esbuild.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple flight sim?",
     "date": "2026-11-22",
     "type": "game",
     "tags": [
+      "one-shot",
       "three.js",
       "inlkilng-mini"
     ],
     "url": "experiments/inlkilng-mini-flight-sim/",
-    "thumbnail": ""
+    "thumbnail": "experiments/inlkilng-mini-flight-sim/cover.png"
   },
   {
     "slug": "inlkilng-mini-carsim2d",
     "title": "Plane Car Sim (2D)",
     "description": "A 2D canvas car sim with no dependencies.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
     "date": "2026-11-22",
     "type": "game",
     "tags": [
-      "canvas",
+      "one-shot",
       "inlkilng-mini"
     ],
     "url": "experiments/inlkilng-mini-carsim2d/",
-    "thumbnail": ""
+    "thumbnail": "experiments/inlkilng-mini-carsim2d/cover.png"
   },
   {
     "slug": "inlkilng-mini-carsim3",
     "title": "Plane-Vibes Car Sim",
     "description": "A three.js arcade car sim with throttle, brake, steering, and a camera toggle.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
     "date": "2026-11-22",
     "type": "game",
     "tags": [
+      "one-shot",
       "three.js",
       "inlkilng-mini"
     ],
     "url": "experiments/inlkilng-mini-carsim3/",
-    "thumbnail": ""
+    "thumbnail": "experiments/inlkilng-mini-carsim3/cover.png"
   }
 ]

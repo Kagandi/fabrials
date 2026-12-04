@@ -4,142 +4,279 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>fabrials</title>
-  <meta name="description" content="A growing collection of experiments: prompts that turn into games, models that make things, and whatever comes next.">
+  <meta name="description" content="A growing collection of one-shot experiments: prompts that turn into games, models that make things, and whatever comes next.">
+  <meta name="theme-color" content="#0d1015">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
   <meta property="og:type" content="website">
   <meta property="og:title" content="fabrials">
-  <meta property="og:description" content="A growing collection of experiments: prompts that turn into games, models that make things, and whatever comes next.">
+  <meta property="og:description" content="A growing collection of one-shot experiments: prompts that turn into games, models that make things, and whatever comes next.">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="./">
-      <img src="assets/icon.svg" alt="" width="44" height="44">
-      <span>fabrials</span>
-    </a>
+    <div class="masthead">
+      <a class="brand" href="./">
+        <img src="assets/icon.svg" alt="" width="42" height="42">
+        <span>fabrials</span>
+      </a>
+      <span class="status"><span class="gem" aria-hidden="true"></span>schematic log</span>
+    </div>
     <p class="tagline">Experiments with LLMs, generative interfaces, and other oddities.</p>
   </header>
 
   <main>
     <div class="toolbar">
-      <p class="count">9 experiments</p>
-      <div class="filters" role="group" aria-label="Filter experiments by tag">
-        <button class="filter" type="button" data-filter="*" aria-pressed="true">all</button>
+      <div class="toolbar-group">
+        <p class="count" id="count" aria-live="polite">9 experiments</p>
+        <div class="filters" role="group" aria-label="Filter experiments by tag">
+          <button class="filter is-active" type="button" data-filter="*" aria-pressed="true">all</button>
+        <button class="filter" type="button" data-filter="one-shot" aria-pressed="false">one-shot</button>
         <button class="filter" type="button" data-filter="inlkilng-mini" aria-pressed="false">inlkilng-mini</button>
         <button class="filter" type="button" data-filter="three.js" aria-pressed="false">three.js</button>
         <button class="filter" type="button" data-filter="qwen-4-35b" aria-pressed="false">qwen-4-35b</button>
-        <button class="filter" type="button" data-filter="canvas" aria-pressed="false">canvas</button>
+        </div>
       </div>
+      <label class="search" for="search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg>
+        <input id="search" type="search" placeholder="search experiments" autocomplete="off" aria-label="Search experiments">
+      </label>
     </div>
 
     <section class="grid" aria-label="Experiments">
-        <article class="card" data-tags="three.js qwen-4-35b">
-          <a class="card-link" href="experiments/qwen-4-35b-carsim/">
-            
-            <div class="card-meta"><span class="badge">game</span><time datetime="2026-12-04">Dec 4, 2026</time></div>
-            <h2>Carsim</h2>
+        <article class="card" data-tags="one-shot three.js qwen-4-35b" data-search="carsim a tiny, fully-offline 3d car simulator built on three.js. i&#39;m on a plane with no wifi and bored. can you build me a simple car sim? one-shot three.js qwen-4-35b">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="experiments/qwen-4-35b-carsim/" aria-label="Open Carsim">
+            <div class="thumb"><img src="experiments/qwen-4-35b-carsim/cover.png" alt="" width="800" height="450" loading="lazy"><span class="thumb-badge">3D</span></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta"><span class="type type-game"><span class="gem" aria-hidden="true"></span>Game</span><time datetime="2026-12-04">Dec 4, 2026</time></div>
+            <h2><a href="experiments/qwen-4-35b-carsim/">Carsim</a></h2>
             <p class="card-description">A tiny, fully-offline 3D car simulator built on three.js.</p>
-            <ul class="tags"><li>three.js</li><li>qwen-4-35b</li></ul>
-          </a>
+            <div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;i&#39;m on a plane with no wifi and bored. can you build me a simple car sim?&rdquo;</p>
+            </div>
+            <ul class="tags"><li>one-shot</li><li>three.js</li><li>qwen-4-35b</li></ul>
+          </div>
         </article>
-        <article class="card" data-tags="three.js inlkilng-mini">
-          <a class="card-link" href="experiments/inlkilng-mini-carsim/">
-            
-            <div class="card-meta"><span class="badge">game</span><time datetime="2026-12-04">Dec 4, 2026</time></div>
-            <h2>Plane Car Sim 3D</h2>
+        <article class="card" data-tags="one-shot three.js inlkilng-mini" data-search="plane car sim 3d a 3d car sim packed into a single html file — three.js and all, inlined. i&#39;m on a plane with no wifi and bored. can you build me a simple car sim? one-shot three.js inlkilng-mini">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="experiments/inlkilng-mini-carsim/" aria-label="Open Plane Car Sim 3D">
+            <div class="thumb"><img src="experiments/inlkilng-mini-carsim/cover.png" alt="" width="800" height="450" loading="lazy"><span class="thumb-badge">3D</span></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta"><span class="type type-game"><span class="gem" aria-hidden="true"></span>Game</span><time datetime="2026-12-04">Dec 4, 2026</time></div>
+            <h2><a href="experiments/inlkilng-mini-carsim/">Plane Car Sim 3D</a></h2>
             <p class="card-description">A 3D car sim packed into a single HTML file — three.js and all, inlined.</p>
-            <ul class="tags"><li>three.js</li><li>inlkilng-mini</li></ul>
-          </a>
+            <div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;i&#39;m on a plane with no wifi and bored. can you build me a simple car sim?&rdquo;</p>
+            </div>
+            <ul class="tags"><li>one-shot</li><li>three.js</li><li>inlkilng-mini</li></ul>
+          </div>
         </article>
-        <article class="card" data-tags="three.js qwen-4-35b">
-          <a class="card-link" href="experiments/qwen-4-35b-flight-sim/">
-            
-            <div class="card-meta"><span class="badge">game</span><time datetime="2026-12-04">Dec 4, 2026</time></div>
-            <h2>PlaneSim</h2>
+        <article class="card" data-tags="one-shot three.js qwen-4-35b" data-search="planesim a tiny offline flight simulator built with three.js — no build step, no network needed. i&#39;m on a plane with no wifi and bored. can you build me a simple flight sim? one-shot three.js qwen-4-35b">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="experiments/qwen-4-35b-flight-sim/" aria-label="Open PlaneSim">
+            <div class="thumb"><img src="experiments/qwen-4-35b-flight-sim/cover.png" alt="" width="800" height="450" loading="lazy"><span class="thumb-badge">3D</span></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta"><span class="type type-game"><span class="gem" aria-hidden="true"></span>Game</span><time datetime="2026-12-04">Dec 4, 2026</time></div>
+            <h2><a href="experiments/qwen-4-35b-flight-sim/">PlaneSim</a></h2>
             <p class="card-description">A tiny offline flight simulator built with three.js — no build step, no network needed.</p>
-            <ul class="tags"><li>three.js</li><li>qwen-4-35b</li></ul>
-          </a>
+            <div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;i&#39;m on a plane with no wifi and bored. can you build me a simple flight sim?&rdquo;</p>
+            </div>
+            <ul class="tags"><li>one-shot</li><li>three.js</li><li>qwen-4-35b</li></ul>
+          </div>
         </article>
-        <article class="card" data-tags="three.js inlkilng-mini">
-          <a class="card-link" href="experiments/inlkilng-mini-pizza-dino/">
-            
-            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-25">Nov 25, 2026</time></div>
-            <h2>Dino Dash</h2>
+        <article class="card" data-tags="one-shot three.js inlkilng-mini" data-search="dino dash an endless dino runner built with three.js — dodge cacti and birds. i&#39;m on a plane with no wifi and bored. can you build me a simple dino sim? one-shot three.js inlkilng-mini">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="experiments/inlkilng-mini-dino-dash/" aria-label="Open Dino Dash">
+            <div class="thumb"><img src="experiments/inlkilng-mini-dino-dash/cover.png" alt="" width="800" height="450" loading="lazy"><span class="thumb-badge">3D</span></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta"><span class="type type-game"><span class="gem" aria-hidden="true"></span>Game</span><time datetime="2026-11-25">Nov 25, 2026</time></div>
+            <h2><a href="experiments/inlkilng-mini-dino-dash/">Dino Dash</a></h2>
             <p class="card-description">An endless dino runner built with three.js — dodge cacti and birds.</p>
-            <ul class="tags"><li>three.js</li><li>inlkilng-mini</li></ul>
-          </a>
+            <div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;i&#39;m on a plane with no wifi and bored. can you build me a simple dino sim?&rdquo;</p>
+            </div>
+            <ul class="tags"><li>one-shot</li><li>three.js</li><li>inlkilng-mini</li></ul>
+          </div>
         </article>
-        <article class="card" data-tags="inlkilng-mini">
-          <a class="card-link" href="experiments/inlkilng-mini-pizza-pizzeria/">
-            
-            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-23">Nov 23, 2026</time></div>
-            <h2>Slice &amp; Dice Pizzeria</h2>
+        <article class="card" data-tags="one-shot inlkilng-mini" data-search="slice &amp; dice pizzeria run a pizza shop: take orders, bake pies, add toppings, and earn money. vanilla js, no dependencies. i&#39;m on a plane with no wifi and bored. can you build me a simple pizzeria sim? one-shot inlkilng-mini">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="experiments/inlkilng-mini-pizza-pizzeria/" aria-label="Open Slice &amp; Dice Pizzeria">
+            <div class="thumb"><img src="experiments/inlkilng-mini-pizza-pizzeria/cover.png" alt="" width="800" height="450" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta"><span class="type type-game"><span class="gem" aria-hidden="true"></span>Game</span><time datetime="2026-11-23">Nov 23, 2026</time></div>
+            <h2><a href="experiments/inlkilng-mini-pizza-pizzeria/">Slice &amp; Dice Pizzeria</a></h2>
             <p class="card-description">Run a pizza shop: take orders, bake pies, add toppings, and earn money. Vanilla JS, no dependencies.</p>
-            <ul class="tags"><li>inlkilng-mini</li></ul>
-          </a>
+            <div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;i&#39;m on a plane with no wifi and bored. can you build me a simple pizzeria sim?&rdquo;</p>
+            </div>
+            <ul class="tags"><li>one-shot</li><li>inlkilng-mini</li></ul>
+          </div>
         </article>
-        <article class="card" data-tags="three.js inlkilng-mini">
-          <a class="card-link" href="experiments/inlkilng-mini-carsim2/">
-            
-            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
-            <h2>CarSim</h2>
+        <article class="card" data-tags="one-shot three.js inlkilng-mini" data-search="carsim a self-contained 3d arcade driving sim (offline-friendly, no cdn). i&#39;m on a plane with no wifi and bored. can you build me a simple car sim? one-shot three.js inlkilng-mini">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="experiments/inlkilng-mini-carsim2/" aria-label="Open CarSim">
+            <div class="thumb"><img src="experiments/inlkilng-mini-carsim2/cover.png" alt="" width="800" height="450" loading="lazy"><span class="thumb-badge">3D</span></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta"><span class="type type-game"><span class="gem" aria-hidden="true"></span>Game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
+            <h2><a href="experiments/inlkilng-mini-carsim2/">CarSim</a></h2>
             <p class="card-description">A self-contained 3D arcade driving sim (offline-friendly, no CDN).</p>
-            <ul class="tags"><li>three.js</li><li>inlkilng-mini</li></ul>
-          </a>
+            <div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;i&#39;m on a plane with no wifi and bored. can you build me a simple car sim?&rdquo;</p>
+            </div>
+            <ul class="tags"><li>one-shot</li><li>three.js</li><li>inlkilng-mini</li></ul>
+          </div>
         </article>
-        <article class="card" data-tags="three.js inlkilng-mini">
-          <a class="card-link" href="experiments/inlkilng-mini-flight-sim/">
-            
-            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
-            <h2>Flight Sim</h2>
+        <article class="card" data-tags="one-shot three.js inlkilng-mini" data-search="flight sim a three.js flight simulator with soft shadows and distance fog, bundled with esbuild. i&#39;m on a plane with no wifi and bored. can you build me a simple flight sim? one-shot three.js inlkilng-mini">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="experiments/inlkilng-mini-flight-sim/" aria-label="Open Flight Sim">
+            <div class="thumb"><img src="experiments/inlkilng-mini-flight-sim/cover.png" alt="" width="800" height="450" loading="lazy"><span class="thumb-badge">3D</span></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta"><span class="type type-game"><span class="gem" aria-hidden="true"></span>Game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
+            <h2><a href="experiments/inlkilng-mini-flight-sim/">Flight Sim</a></h2>
             <p class="card-description">A three.js flight simulator with soft shadows and distance fog, bundled with esbuild.</p>
-            <ul class="tags"><li>three.js</li><li>inlkilng-mini</li></ul>
-          </a>
+            <div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;i&#39;m on a plane with no wifi and bored. can you build me a simple flight sim?&rdquo;</p>
+            </div>
+            <ul class="tags"><li>one-shot</li><li>three.js</li><li>inlkilng-mini</li></ul>
+          </div>
         </article>
-        <article class="card" data-tags="canvas inlkilng-mini">
-          <a class="card-link" href="experiments/inlkilng-mini-carsim2d/">
-            
-            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
-            <h2>Plane Car Sim (2D)</h2>
+        <article class="card" data-tags="one-shot inlkilng-mini" data-search="plane car sim (2d) a 2d canvas car sim with no dependencies. i&#39;m on a plane with no wifi and bored. can you build me a simple car sim? one-shot inlkilng-mini">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="experiments/inlkilng-mini-carsim2d/" aria-label="Open Plane Car Sim (2D)">
+            <div class="thumb"><img src="experiments/inlkilng-mini-carsim2d/cover.png" alt="" width="800" height="450" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta"><span class="type type-game"><span class="gem" aria-hidden="true"></span>Game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
+            <h2><a href="experiments/inlkilng-mini-carsim2d/">Plane Car Sim (2D)</a></h2>
             <p class="card-description">A 2D canvas car sim with no dependencies.</p>
-            <ul class="tags"><li>canvas</li><li>inlkilng-mini</li></ul>
-          </a>
+            <div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;i&#39;m on a plane with no wifi and bored. can you build me a simple car sim?&rdquo;</p>
+            </div>
+            <ul class="tags"><li>one-shot</li><li>inlkilng-mini</li></ul>
+          </div>
         </article>
-        <article class="card" data-tags="three.js inlkilng-mini">
-          <a class="card-link" href="experiments/inlkilng-mini-carsim3/">
-            
-            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
-            <h2>Plane-Vibes Car Sim</h2>
-            <p class="card-description">A three.js arcade car sim with throttle, brake, steering, and a camera toggle.</p>
-            <ul class="tags"><li>three.js</li><li>inlkilng-mini</li></ul>
+        <article class="card" data-tags="one-shot three.js inlkilng-mini" data-search="plane-vibes car sim a three.js arcade car sim with throttle, brake, steering, and a camera toggle. i&#39;m on a plane with no wifi and bored. can you build me a simple car sim? one-shot three.js inlkilng-mini">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="experiments/inlkilng-mini-carsim3/" aria-label="Open Plane-Vibes Car Sim">
+            <div class="thumb"><img src="experiments/inlkilng-mini-carsim3/cover.png" alt="" width="800" height="450" loading="lazy"><span class="thumb-badge">3D</span></div>
           </a>
+          <div class="card-body">
+            <div class="card-meta"><span class="type type-game"><span class="gem" aria-hidden="true"></span>Game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
+            <h2><a href="experiments/inlkilng-mini-carsim3/">Plane-Vibes Car Sim</a></h2>
+            <p class="card-description">A three.js arcade car sim with throttle, brake, steering, and a camera toggle.</p>
+            <div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;i&#39;m on a plane with no wifi and bored. can you build me a simple car sim?&rdquo;</p>
+            </div>
+            <ul class="tags"><li>one-shot</li><li>three.js</li><li>inlkilng-mini</li></ul>
+          </div>
         </article>
     </section>
+      <p class="no-results" id="no-results" hidden>No experiments match that filter.</p>
 
   </main>
 
   <footer class="site-footer">
-    <p>Built with a tiny script · <a href="https://github.com/Kagandi/fabrials">source</a>.</p>
+    <p>Built with a tiny script · <a href="https://github.com/Kagandi/fabrials">source</a></p>
+    <p>prompt → artifact · one shot</p>
   </footer>
 
   <script>
     (() => {
-      const buttons = document.querySelectorAll(".filter");
-      const cards = document.querySelectorAll(".card");
-      const apply = (filter) => {
+      const buttons = [...document.querySelectorAll(".filter")];
+      const cards = [...document.querySelectorAll(".card")];
+      const search = document.querySelector("#search");
+      const count = document.querySelector("#count");
+      const noResults = document.querySelector("#no-results");
+      const total = cards.length;
+      let active = "*";
+
+      const apply = () => {
+        const query = search.value.trim().toLowerCase();
+        let shown = 0;
+
         for (const button of buttons) {
-          const active = button.dataset.filter === filter;
-          button.setAttribute("aria-pressed", String(active));
-          button.classList.toggle("is-active", active);
+          const isActive = button.dataset.filter === active;
+          button.setAttribute("aria-pressed", String(isActive));
+          button.classList.toggle("is-active", isActive);
         }
+
         for (const card of cards) {
           const tags = (card.dataset.tags || "").split(" ");
-          card.hidden = filter !== "*" && !tags.includes(filter);
+          const matchesTag = active === "*" || tags.includes(active);
+          const matchesQuery = !query || (card.dataset.search || "").includes(query);
+          const visible = matchesTag && matchesQuery;
+          card.hidden = !visible;
+          if (visible) shown += 1;
         }
+
+        count.textContent = shown === total
+          ? `${total} experiment${total === 1 ? "" : "s"}`
+          : `${shown} / ${total} shown`;
+        if (noResults) noResults.hidden = shown !== 0;
       };
+
       for (const button of buttons) {
-        button.addEventListener("click", () => apply(button.dataset.filter));
+        button.addEventListener("click", () => {
+          active = button.dataset.filter;
+          apply();
+        });
       }
+
+      search.addEventListener("input", apply);
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          search.value = "";
+          apply();
+        }
+      });
+
+      apply();
     })();
   </script>
 </body>

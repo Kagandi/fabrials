@@ -18,6 +18,15 @@ const escapeHtml = (value = "") =>
 
 const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 
+const fileExists = async (file) => {
+  try {
+    await stat(file);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 const formatDate = (value) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
@@ -148,16 +157,30 @@ const loadExperiments = async () => {
     const isoDate = toIsoDate(meta.date);
     if (!isoDate) warn(`experiments/${slug}: missing or invalid "date", sorting it last`);
 
+    const requestedThumbnail = meta.thumbnail ? String(meta.thumbnail) : "cover.png";
+    const thumbnailPath = path.join(experimentsDir, slug, requestedThumbnail);
+    let thumbnail = "";
+    if (await fileExists(thumbnailPath)) {
+      thumbnail = `experiments/${slug}/${requestedThumbnail}`;
+    } else if (meta.thumbnail) {
+      warn(
+        `experiments/${slug}: missing thumbnail "${requestedThumbnail}"; using the fallback pattern`,
+      );
+    } else {
+      warn(`experiments/${slug}: no cover.png; using the fallback pattern`);
+    }
+
     experiments.push({
       slug,
       title: String(meta.title),
       description: meta.description ? String(meta.description) : "",
+      prompt: meta.prompt ? String(meta.prompt) : "",
       date: isoDate ?? "0000-00-00",
       displayDate: isoDate ? formatDate(isoDate) : "",
       type: meta.type ? String(meta.type) : "",
       tags: Array.isArray(meta.tags) ? meta.tags.map(String) : [],
       url: meta.url ? String(meta.url) : `experiments/${slug}/`,
-      thumbnail: meta.thumbnail ? String(meta.thumbnail) : "",
+      thumbnail,
     });
   }
 
@@ -166,30 +189,55 @@ const loadExperiments = async () => {
 };
 
 const renderCard = (experiment) => {
-  const tags = experiment.tags
+  const tagItems = experiment.tags
     .map((tag) => `<li>${escapeHtml(tag)}</li>`)
     .join("");
-  const badge = experiment.type
-    ? `<span class="badge">${escapeHtml(experiment.type)}</span>`
+  const typeClass = experiment.type
+    ? `type-${experiment.type.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+    : "type-unknown";
+  const typeLabel = experiment.type
+    ? experiment.type.charAt(0).toUpperCase() + experiment.type.slice(1)
+    : "Experiment";
+  const type = experiment.type
+    ? `<span class="type ${typeClass}"><span class="gem" aria-hidden="true"></span>${escapeHtml(typeLabel)}</span>`
     : "";
   const date = experiment.displayDate
     ? `<time datetime="${experiment.date}">${experiment.displayDate}</time>`
     : "";
-  const thumbnail = experiment.thumbnail
-    ? `<img class="thumb" src="${escapeHtml(experiment.thumbnail)}" alt="" loading="lazy">`
+  const thumbBadge = experiment.tags.some((tag) => /three|3d/i.test(tag))
+    ? `<span class="thumb-badge">3D</span>`
     : "";
+  const preview = experiment.thumbnail
+    ? `<div class="thumb"><img src="${escapeHtml(experiment.thumbnail)}" alt="" width="800" height="450" loading="lazy">${thumbBadge}</div>`
+    : `<div class="thumb thumb-fallback" role="img" aria-label="No preview available"><span class="fallback-mark" aria-hidden="true">◈</span></div>`;
   const description = experiment.description
     ? `<p class="card-description">${escapeHtml(experiment.description)}</p>`
     : "";
+  const prompt = experiment.prompt
+    ? `<div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;${escapeHtml(experiment.prompt)}&rdquo;</p>
+            </div>`
+    : "";
+  const search = [experiment.title, experiment.description, experiment.prompt, ...experiment.tags]
+    .join(" ")
+    .toLowerCase();
 
-  return `        <article class="card" data-tags="${escapeHtml(experiment.tags.join(" "))}">
-          <a class="card-link" href="${escapeHtml(experiment.url)}">
-            ${thumbnail}
-            <div class="card-meta">${badge}${date}</div>
-            <h2>${escapeHtml(experiment.title)}</h2>
-            ${description}
-            ${tags ? `<ul class="tags">${tags}</ul>` : ""}
+  return `        <article class="card" data-tags="${escapeHtml(experiment.tags.join(" "))}" data-search="${escapeHtml(search)}">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="${escapeHtml(experiment.url)}" aria-label="Open ${escapeHtml(experiment.title)}">
+            ${preview}
           </a>
+          <div class="card-body">
+            <div class="card-meta">${type}${date}</div>
+            <h2><a href="${escapeHtml(experiment.url)}">${escapeHtml(experiment.title)}</a></h2>
+            ${description}
+            ${prompt}
+            ${tagItems ? `<ul class="tags">${tagItems}</ul>` : ""}
+          </div>
         </article>`;
 };
 
@@ -203,7 +251,7 @@ const renderFilters = (experiments) => {
     .map(([tag]) => tag);
 
   const buttons = [
-    `<button class="filter" type="button" data-filter="*" aria-pressed="true">all</button>`,
+    `<button class="filter is-active" type="button" data-filter="*" aria-pressed="true">all</button>`,
     ...tags.map(
       (tag) =>
         `<button class="filter" type="button" data-filter="${escapeHtml(tag)}" aria-pressed="false">${escapeHtml(tag)}</button>`,
@@ -233,6 +281,9 @@ const build = async () => {
     : `      <div class="empty">
         <p>No experiments yet. Add one under <code>experiments/&lt;slug&gt;/</code> with a <code>meta.json</code>, then run <code>node scripts/build.mjs</code>.</p>
       </div>`;
+  const noResults = count
+    ? `      <p class="no-results" id="no-results" hidden>No experiments match that filter.</p>`
+    : "";
 
   const html = `<!doctype html>
 <html lang="en">
@@ -241,7 +292,10 @@ const build = async () => {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(site.title)}</title>
   <meta name="description" content="${escapeHtml(site.description ?? "")}">
+  <meta name="theme-color" content="#0d1015">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeHtml(site.title)}">
@@ -249,49 +303,93 @@ const build = async () => {
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="./">
-      <img src="assets/icon.svg" alt="" width="44" height="44">
-      <span>${escapeHtml(site.title)}</span>
-    </a>
+    <div class="masthead">
+      <a class="brand" href="./">
+        <img src="assets/icon.svg" alt="" width="42" height="42">
+        <span>${escapeHtml(site.title)}</span>
+      </a>
+      <span class="status"><span class="gem" aria-hidden="true"></span>schematic log</span>
+    </div>
     <p class="tagline">${escapeHtml(site.tagline ?? "")}</p>
   </header>
 
   <main>
     <div class="toolbar">
-      <p class="count">${countLabel}</p>
-      <div class="filters" role="group" aria-label="Filter experiments by tag">
-        ${filters}
+      <div class="toolbar-group">
+        <p class="count" id="count" aria-live="polite">${countLabel}</p>
+        <div class="filters" role="group" aria-label="Filter experiments by tag">
+          ${filters}
+        </div>
       </div>
+      <label class="search" for="search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="m10.5 10.5 3 3"></path></svg>
+        <input id="search" type="search" placeholder="search experiments" autocomplete="off" aria-label="Search experiments">
+      </label>
     </div>
 
     <section class="grid" aria-label="Experiments">
 ${cards}
     </section>
+${noResults}
 ${emptyState}
   </main>
 
   <footer class="site-footer">
-    <p>Built with a tiny script${repoLink}.</p>
+    <p>Built with a tiny script${repoLink}</p>
+    <p>prompt → artifact · one shot</p>
   </footer>
 
   <script>
     (() => {
-      const buttons = document.querySelectorAll(".filter");
-      const cards = document.querySelectorAll(".card");
-      const apply = (filter) => {
+      const buttons = [...document.querySelectorAll(".filter")];
+      const cards = [...document.querySelectorAll(".card")];
+      const search = document.querySelector("#search");
+      const count = document.querySelector("#count");
+      const noResults = document.querySelector("#no-results");
+      const total = cards.length;
+      let active = "*";
+
+      const apply = () => {
+        const query = search.value.trim().toLowerCase();
+        let shown = 0;
+
         for (const button of buttons) {
-          const active = button.dataset.filter === filter;
-          button.setAttribute("aria-pressed", String(active));
-          button.classList.toggle("is-active", active);
+          const isActive = button.dataset.filter === active;
+          button.setAttribute("aria-pressed", String(isActive));
+          button.classList.toggle("is-active", isActive);
         }
+
         for (const card of cards) {
           const tags = (card.dataset.tags || "").split(" ");
-          card.hidden = filter !== "*" && !tags.includes(filter);
+          const matchesTag = active === "*" || tags.includes(active);
+          const matchesQuery = !query || (card.dataset.search || "").includes(query);
+          const visible = matchesTag && matchesQuery;
+          card.hidden = !visible;
+          if (visible) shown += 1;
         }
+
+        count.textContent = shown === total
+          ? \`\${total} experiment\${total === 1 ? "" : "s"}\`
+          : \`\${shown} / \${total} shown\`;
+        if (noResults) noResults.hidden = shown !== 0;
       };
+
       for (const button of buttons) {
-        button.addEventListener("click", () => apply(button.dataset.filter));
+        button.addEventListener("click", () => {
+          active = button.dataset.filter;
+          apply();
+        });
       }
+
+      search.addEventListener("input", apply);
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          search.value = "";
+          apply();
+        }
+      });
+
+      apply();
     })();
   </script>
 </body>

@@ -3,7 +3,7 @@
 # fabrials
 
 A small site for experiments — LLM prompts turned into games, generative
-interfaces, and whatever comes next. Published with GitHub Pages:
+interfaces, and whatever comes next. Built for GitHub Pages:
 <https://kagandi.github.io/fabrials/>
 
 ## How it works
@@ -16,6 +16,7 @@ experiments/
   my-game/
     meta.json
     index.html
+    cover.png      # 16:9 preview capture
 scripts/
   build.mjs        # scans experiments/, writes index.html + experiments.json
 site.json          # title, tagline, description
@@ -25,6 +26,23 @@ site.json          # title, tagline, description
 that start with `_` or `.`), sorts by date, and writes the root `index.html`.
 The GitHub Action in `.github/workflows/pages.yml` runs that on every push to
 `main` and deploys the result.
+
+The generated page includes tag filters and a small client-side search over
+titles, descriptions, prompts, and tags.
+
+## Visual system
+
+The index uses an "obsidian & gemstones" schematic theme:
+
+- Deep slate background (`#0d1015`) with a faint 24px grid.
+- Panels at `#141820`, hairline borders, and `+` crosshairs on card corners.
+- Gemstone dots by type: games are amethyst (`#a78bfa`), visuals/interfaces are
+  emerald (`#34d399`), and utilities/models/tools are amber (`#f59e0b`).
+- Space Grotesk for headings/body and JetBrains Mono for dates, tags, prompts,
+  and UI labels. Both are vendored in `assets/fonts/` so the page needs no font
+  CDN.
+- Every card shows a 16:9 cover, the original prompt in a terminal-style block,
+  and its tags.
 
 ## Shared assets
 
@@ -41,7 +59,11 @@ instead of as a blank game on the live site.
 1. Copy `experiments/_template/` to `experiments/<slug>/` (the folder name is
    the URL, e.g. `experiments/word-game/` → `/word-game/`).
 2. Put your files there (`index.html` for a game, images, etc.).
-3. Edit `meta.json`:
+3. Add a `cover.png` preview. Use a 16:9 capture, ideally 800×450 or 1200×675.
+   The build warns if it is missing and falls back to a generated geometric
+   pattern, so a missing cover is visible in the build output rather than
+   silently shipping an empty card.
+4. Edit `meta.json`:
 
    ```json
    {
@@ -50,21 +72,28 @@ instead of as a blank game on the live site.
      "prompt": "i'm on a plane with no wifi and bored. can you build me a word game?",
      "date": "2026-12-04",
      "type": "game",
-     "tags": ["llm", "prompt"],
+     "tags": ["one-shot", "llm", "prompt"],
      "url": "",
      "thumbnail": "cover.png",
      "draft": false
    }
    ```
 
-   - `prompt` — the prompt you gave the model to make it (kept for posterity;
-     not shown on the site).
+   - `prompt` — the original instruction given to the model. It is shown in the
+     card's terminal-style prompt block.
    - `url` — leave empty to link to the folder; set a full URL if it is hosted
      elsewhere.
-   - `thumbnail` — optional path relative to the experiment folder.
+   - `thumbnail` — path relative to the experiment folder. Defaults to
+     `cover.png` when omitted.
+   - `type` — drives the gemstone color (`game`, `visual`, `interface`,
+     `utility`, `model`, or `tool`).
    - `draft: true` — keep it out of the build while you work on it.
-4. Run `node scripts/build.mjs` locally to preview, then commit and push.
+5. Run `node scripts/build.mjs` locally to preview, then commit and push.
    The workflow rebuilds and deploys.
+
+To capture a cover, run the game through the local server (see below), wait for
+the scene you want, and take a 16:9 screenshot. The build only checks that the
+file exists; it does not resize images.
 
 If you forget to run the script locally, the deployed site is still correct —
 the action always builds from the metadata.

@@ -4,8 +4,8 @@
   "prompt": "The prompt you gave the model to create this experiment.",
   "date": "2026-12-04",
   "type": "game",
-  "tags": ["llm", "prompt"],
+  "tags": ["one-shot", "llm", "prompt"],
   "url": "",
-  "thumbnail": "",
+  "thumbnail": "cover.png",
   "draft": false
 }
