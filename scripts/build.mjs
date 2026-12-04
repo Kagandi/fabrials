@@ -1,0 +1,232 @@
+#!/usr/bin/env node
+// Builds index.html and experiments.json from the metadata in experiments/*/meta.json.
+// No dependencies: run with `node scripts/build.mjs`.
+
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const experimentsDir = path.join(root, "experiments");
+
+const escapeHtml = (value = "") =>
+  String(value).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
+  );
+
+const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
+
+const formatDate = (value) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+};
+
+const toIsoDate = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+};
+
+const warn = (message) => console.warn(`warning: ${message}`);
+
+const loadExperiments = async () => {
+  let entries;
+  try {
+    entries = await readdir(experimentsDir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+
+  const experiments = [];
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name.startsWith("_") || entry.name.startsWith(".")) {
+      continue;
+    }
+
+    const slug = entry.name;
+    const metaPath = path.join(experimentsDir, slug, "meta.json");
+    let meta;
+    try {
+      meta = await readJson(metaPath);
+    } catch (error) {
+      warn(`skipping experiments/${slug}: cannot read meta.json (${error.message})`);
+      continue;
+    }
+
+    if (meta.draft === true) continue;
+    if (!meta.title) {
+      warn(`skipping experiments/${slug}: meta.json needs a "title"`);
+      continue;
+    }
+
+    const isoDate = toIsoDate(meta.date);
+    if (!isoDate) warn(`experiments/${slug}: missing or invalid "date", sorting it last`);
+
+    experiments.push({
+      slug,
+      title: String(meta.title),
+      description: meta.description ? String(meta.description) : "",
+      date: isoDate ?? "0000-00-00",
+      displayDate: isoDate ? formatDate(isoDate) : "",
+      type: meta.type ? String(meta.type) : "",
+      tags: Array.isArray(meta.tags) ? meta.tags.map(String) : [],
+      url: meta.url ? String(meta.url) : `experiments/${slug}/`,
+      thumbnail: meta.thumbnail ? String(meta.thumbnail) : "",
+    });
+  }
+
+  experiments.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  return experiments;
+};
+
+const renderCard = (experiment) => {
+  const tags = experiment.tags
+    .map((tag) => `<li>${escapeHtml(tag)}</li>`)
+    .join("");
+  const badge = experiment.type
+    ? `<span class="badge">${escapeHtml(experiment.type)}</span>`
+    : "";
+  const date = experiment.displayDate
+    ? `<time datetime="${experiment.date}">${experiment.displayDate}</time>`
+    : "";
+  const thumbnail = experiment.thumbnail
+    ? `<img class="thumb" src="${escapeHtml(experiment.thumbnail)}" alt="" loading="lazy">`
+    : "";
+  const description = experiment.description
+    ? `<p class="card-description">${escapeHtml(experiment.description)}</p>`
+    : "";
+
+  return `        <article class="card" data-tags="${escapeHtml(experiment.tags.join(" "))}">
+          <a class="card-link" href="${escapeHtml(experiment.url)}">
+            ${thumbnail}
+            <div class="card-meta">${badge}${date}</div>
+            <h2>${escapeHtml(experiment.title)}</h2>
+            ${description}
+            ${tags ? `<ul class="tags">${tags}</ul>` : ""}
+          </a>
+        </article>`;
+};
+
+const renderFilters = (experiments) => {
+  const counts = new Map();
+  for (const experiment of experiments) {
+    for (const tag of experiment.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  const tags = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([tag]) => tag);
+
+  const buttons = [
+    `<button class="filter" type="button" data-filter="*" aria-pressed="true">all</button>`,
+    ...tags.map(
+      (tag) =>
+        `<button class="filter" type="button" data-filter="${escapeHtml(tag)}" aria-pressed="false">${escapeHtml(tag)}</button>`,
+    ),
+  ];
+
+  return buttons.join("\n        ");
+};
+
+const build = async () => {
+  const site = await readJson(path.join(root, "site.json"));
+  const experiments = await loadExperiments();
+
+  const cards = experiments.map(renderCard).join("\n");
+  const filters = renderFilters(experiments);
+  const count = experiments.length;
+  const countLabel = `${count} experiment${count === 1 ? "" : "s"}`;
+  const repoLink = site.repo
+    ? ` · <a href="${escapeHtml(site.repo)}">source</a>`
+    : "";
+  const emptyState = count
+    ? ""
+    : `      <div class="empty">
+        <p>No experiments yet. Add one under <code>experiments/&lt;slug&gt;/</code> with a <code>meta.json</code>, then run <code>node scripts/build.mjs</code>.</p>
+      </div>`;
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(site.title)}</title>
+  <meta name="description" content="${escapeHtml(site.description ?? "")}">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escapeHtml(site.title)}">
+  <meta property="og:description" content="${escapeHtml(site.description ?? "")}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./">
+      <img src="assets/icon.svg" alt="" width="44" height="44">
+      <span>${escapeHtml(site.title)}</span>
+    </a>
+    <p class="tagline">${escapeHtml(site.tagline ?? "")}</p>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <p class="count">${countLabel}</p>
+      <div class="filters" role="group" aria-label="Filter experiments by tag">
+        ${filters}
+      </div>
+    </div>
+
+    <section class="grid" aria-label="Experiments">
+${cards}
+    </section>
+${emptyState}
+  </main>
+
+  <footer class="site-footer">
+    <p>Built with a tiny script${repoLink}.</p>
+  </footer>
+
+  <script>
+    (() => {
+      const buttons = document.querySelectorAll(".filter");
+      const cards = document.querySelectorAll(".card");
+      const apply = (filter) => {
+        for (const button of buttons) {
+          const active = button.dataset.filter === filter;
+          button.setAttribute("aria-pressed", String(active));
+          button.classList.toggle("is-active", active);
+        }
+        for (const card of cards) {
+          const tags = (card.dataset.tags || "").split(" ");
+          card.hidden = filter !== "*" && !tags.includes(filter);
+        }
+      };
+      for (const button of buttons) {
+        button.addEventListener("click", () => apply(button.dataset.filter));
+      }
+    })();
+  </script>
+</body>
+</html>
+`;
+
+  await writeFile(path.join(root, "index.html"), html, "utf8");
+  await writeFile(
+    path.join(root, "experiments.json"),
+    JSON.stringify(
+      experiments.map(({ displayDate, ...rest }) => rest),
+      null,
+      2,
+    ) + "\n",
+    "utf8",
+  );
+
+  console.log(`built index.html with ${count} experiment${count === 1 ? "" : "s"}`);
+};
+
+await build();

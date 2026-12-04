@@ -1,0 +1,10 @@
+{
+  "title": "Name of the experiment",
+  "description": "One or two sentences shown on the main page.",
+  "date": "2026-12-04",
+  "type": "game",
+  "tags": ["llm", "prompt"],
+  "url": "",
+  "thumbnail": "",
+  "draft": false
+}

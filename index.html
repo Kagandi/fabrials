@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fabrials</title>
+  <meta name="description" content="A growing collection of experiments: prompts that turn into games, models that make things, and whatever comes next.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="fabrials">
+  <meta property="og:description" content="A growing collection of experiments: prompts that turn into games, models that make things, and whatever comes next.">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./">
+      <img src="assets/icon.svg" alt="" width="44" height="44">
+      <span>fabrials</span>
+    </a>
+    <p class="tagline">Experiments with LLMs, generative interfaces, and other oddities.</p>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <p class="count">0 experiments</p>
+      <div class="filters" role="group" aria-label="Filter experiments by tag">
+        <button class="filter" type="button" data-filter="*" aria-pressed="true">all</button>
+      </div>
+    </div>
+
+    <section class="grid" aria-label="Experiments">
+
+    </section>
+      <div class="empty">
+        <p>No experiments yet. Add one under <code>experiments/&lt;slug&gt;/</code> with a <code>meta.json</code>, then run <code>node scripts/build.mjs</code>.</p>
+      </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Built with a tiny script · <a href="https://github.com/Kagandi/fabrials">source</a>.</p>
+  </footer>
+
+  <script>
+    (() => {
+      const buttons = document.querySelectorAll(".filter");
+      const cards = document.querySelectorAll(".card");
+      const apply = (filter) => {
+        for (const button of buttons) {
+          const active = button.dataset.filter === filter;
+          button.setAttribute("aria-pressed", String(active));
+          button.classList.toggle("is-active", active);
+        }
+        for (const card of cards) {
+          const tags = (card.dataset.tags || "").split(" ");
+          card.hidden = filter !== "*" && !tags.includes(filter);
+        }
+      };
+      for (const button of buttons) {
+        button.addEventListener("click", () => apply(button.dataset.filter));
+      }
+    })();
+  </script>
+</body>
+</html>
