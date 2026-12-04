@@ -87,6 +87,9 @@ instead of as a blank game on the live site.
      `cover.png` when omitted.
    - `type` — drives the gemstone color (`game`, `visual`, `interface`,
      `utility`, `model`, or `tool`).
+   - `badge` — optional short label for the cover's bottom-right corner, such as
+     `"3D"`. Leave it out for 2D or non-visual experiments; no badge is rendered
+     by default.
    - `draft: true` — keep it out of the build while you work on it.
 5. Run `node scripts/build.mjs` locally to preview, then commit and push.
    The workflow rebuilds and deploys.

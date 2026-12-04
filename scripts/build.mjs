@@ -178,6 +178,7 @@ const loadExperiments = async () => {
       date: isoDate ?? "0000-00-00",
       displayDate: isoDate ? formatDate(isoDate) : "",
       type: meta.type ? String(meta.type) : "",
+      badge: meta.badge ? String(meta.badge) : "",
       tags: Array.isArray(meta.tags) ? meta.tags.map(String) : [],
       url: meta.url ? String(meta.url) : `experiments/${slug}/`,
       thumbnail,
@@ -204,8 +205,8 @@ const renderCard = (experiment) => {
   const date = experiment.displayDate
     ? `<time datetime="${experiment.date}">${experiment.displayDate}</time>`
     : "";
-  const thumbBadge = experiment.tags.some((tag) => /three|3d/i.test(tag))
-    ? `<span class="thumb-badge">3D</span>`
+  const thumbBadge = experiment.badge
+    ? `<span class="thumb-badge">${escapeHtml(experiment.badge)}</span>`
     : "";
   const preview = experiment.thumbnail
     ? `<div class="thumb"><img src="${escapeHtml(experiment.thumbnail)}" alt="" width="800" height="450" loading="lazy">${thumbBadge}</div>`

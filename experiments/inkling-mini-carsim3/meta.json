@@ -4,7 +4,8 @@
   "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
   "date": "2026-11-22",
   "type": "game",
-  "tags": ["one-shot", "three.js", "inlkilng-mini"],
+  "badge": "3D",
+  "tags": ["one-shot", "three.js", "inkling-mini"],
   "url": "",
   "thumbnail": "cover.png",
   "draft": false

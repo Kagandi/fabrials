@@ -1,10 +1,11 @@
 {
-  "title": "Plane Car Sim (2D)",
-  "description": "A 2D canvas car sim with no dependencies.",
+  "title": "CarSim Circuit",
+  "description": "A self-contained 3D arcade driving sim (offline-friendly, no CDN).",
   "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
   "date": "2026-11-22",
   "type": "game",
-  "tags": ["one-shot", "inlkilng-mini"],
+  "badge": "3D",
+  "tags": ["one-shot", "three.js", "inkling-mini"],
   "url": "",
   "thumbnail": "cover.png",
   "draft": false

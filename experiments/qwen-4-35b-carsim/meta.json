@@ -4,6 +4,7 @@
   "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
   "date": "2026-12-04",
   "type": "game",
+  "badge": "3D",
   "tags": ["one-shot", "three.js", "qwen-4-35b"],
   "url": "",
   "thumbnail": "cover.png",
