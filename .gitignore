@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+
+# Node (the site has no deps today, but experiments may add them)
+node_modules/
+
+# Local env / logs
+.env
+.env.*
+*.log
