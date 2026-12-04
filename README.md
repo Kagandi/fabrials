@@ -42,7 +42,8 @@ The index uses an "obsidian & gemstones" schematic theme:
   and UI labels. Both are vendored in `assets/fonts/` so the page needs no font
   CDN.
 - Every card shows a 16:9 cover, the original prompt in a terminal-style block,
-  and its tags.
+  and its tags. Descriptions clamp to two lines so the prompt blocks line up
+  across each row.
 
 ## Shared assets
 
