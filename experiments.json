@@ -67,7 +67,7 @@
     "slug": "inkling-mini-dino-dash",
     "title": "Dino Dash",
     "description": "An endless dino runner built with three.js — dodge cacti and birds.",
-    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple dino sim?",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
     "date": "2026-11-25",
     "type": "game",
     "badge": "3D",
