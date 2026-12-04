@@ -16,6 +16,22 @@
     "thumbnail": "experiments/qwen-4-35b-carsim/cover.png"
   },
   {
+    "slug": "qwen-4-35b-flight-sim-2",
+    "title": "Flight Sim 2",
+    "description": "Take off from the island airfield, thread 12 glowing rings, and stick the landing — a tiny arcade 3D flight sim in one HTML file. Fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple flight sim?",
+    "date": "2026-12-04",
+    "type": "game",
+    "badge": "3D",
+    "tags": [
+      "one-shot",
+      "three.js",
+      "qwen-4-35b"
+    ],
+    "url": "experiments/qwen-4-35b-flight-sim-2/",
+    "thumbnail": "experiments/qwen-4-35b-flight-sim-2/cover.png"
+  },
+  {
     "slug": "inkling-mini-carsim",
     "title": "Plane Car Sim 3D",
     "description": "A 3D car sim packed into a single HTML file — three.js and all, inlined.",
