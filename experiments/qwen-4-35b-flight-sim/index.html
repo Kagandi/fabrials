@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>✈️ PlaneSim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  #c { display: block; width: 100%; height: 100%; }
+  .hud {
+    position: fixed; color: #fff; font-family: "SF Mono", Menlo, Consolas, monospace;
+    text-shadow: 0 1px 3px rgba(0,0,0,.7); user-select: none; pointer-events: none;
+  }
+  #panel {
+    left: 16px; bottom: 16px; font-size: 14px; line-height: 1.7;
+    background: rgba(0,0,0,.35); padding: 10px 14px; border-radius: 10px;
+  }
+  #panel .big { font-size: 22px; font-weight: bold; }
+  #panel .label { opacity: .65; font-size: 11px; letter-spacing: 1px; }
+  #thrbar { width: 140px; height: 8px; background: rgba(255,255,255,.2); border-radius: 4px; margin-top: 2px; }
+  #thrfill { height: 100%; width: 25%; background: #ffb340; border-radius: 4px; transition: width .08s linear; }
+  #msg {
+    left: 50%; top: 22%; transform: translateX(-50%); font-size: 26px; font-weight: bold;
+    text-align: center; opacity: 0; transition: opacity .3s; white-space: pre-line;
+  }
+  #warn {
+    left: 50%; top: 12%; transform: translateX(-50%); font-size: 20px; font-weight: bold;
+    color: #ff5544; opacity: 0;
+  }
+  #score { right: 16px; top: 14px; font-size: 16px; text-align: right; }
+  #help {
+    right: 16px; bottom: 16px; font-size: 12px; line-height: 1.6; text-align: right;
+    background: rgba(0,0,0,.35); padding: 10px 14px; border-radius: 10px;
+    transition: opacity .4s;
+  }
+  #help b { color: #ffd27f; }
+  .blink { animation: blink .5s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud" id="panel">
+  <div><span class="label">AIRSPEED</span><br><span class="big" id="spd">0</span> kts</div>
+  <div><span class="label">ALTITUDE</span> <span class="big" id="alt">0</span> ft</div>
+  <div><span class="label">HEADING</span> <span id="hdg">000</span>°</div>
+  <div class="label" style="margin-top:4px">THROTTLE</div>
+  <div id="thrbar"><div id="thrfill"></div></div>
+</div>
+
+<div class="hud" id="msg"></div>
+<div class="hud" id="warn">STALL</div>
+<div class="hud" id="score">RINGS&nbsp;<span id="rings">0/0</span></div>
+
+<div class="hud" id="help">
+  <b>↑ / ↓</b> pitch &nbsp;·&nbsp; <b>← / →</b> roll<br>
+  <b>W / S</b> throttle &nbsp;·&nbsp; <b>Space</b> airbrake / brakes<br>
+  <b>C</b> camera &nbsp;·&nbsp; <b>R</b> reset &nbsp;·&nbsp; <b>M</b> sound &nbsp;·&nbsp; <b>H</b> hide help<br>
+  Fly through the golden rings. Land gently or… don't crash.
+</div>
+
+<script type="importmap">
+  { "imports": { "three": "./node_modules/three/build/three.module.js" } }
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

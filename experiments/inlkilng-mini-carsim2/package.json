@@ -1,0 +1,12 @@
+{
+  "name": "carsim2",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Simple three.js arcade car sim",
+  "scripts": {
+    "serve": "python3 -m http.server 8080"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

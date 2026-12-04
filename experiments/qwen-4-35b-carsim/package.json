@@ -1,0 +1,13 @@
+{
+  "name": "carsim",
+  "version": "1.0.0",
+  "description": "A tiny offline 3D car simulator built on three.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.mjs && node test/track.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

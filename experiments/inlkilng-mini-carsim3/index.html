@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plane-Vibes Car Sim</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1020; font-family: system-ui, sans-serif; }
+  #hud {
+    position: fixed; top: 12px; left: 12px; color: #eaf2ff; z-index: 10;
+    background: rgba(10,15,30,.55); padding: 10px 14px; border-radius: 10px;
+    backdrop-filter: blur(6px); font-size: 13px; line-height: 1.5; user-select: none;
+  }
+  #hud b { color: #ffd166; }
+  #speed { font-size: 28px; font-weight: 700; color: #ffd166; }
+  #msg {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    color: #cfe0ff; background: rgba(10,15,30,.55); padding: 8px 16px; border-radius: 999px;
+    font-size: 12px; z-index: 10; user-select: none;
+  }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./node_modules/three/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="hud">
+  <div id="speed">0</div>
+  <div>km/h</div>
+  <div>Lap: <b id="lap">1</b> &nbsp; Best: <b id="best">--:--.--</b></div>
+</div>
+<div id="msg">W/↑ accelerate &nbsp; S/↓ brake/reverse &nbsp; A D/← → steer &nbsp; R reset &nbsp; C camera</div>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b7d9);
+scene.fog = new THREE.Fog(0x87b7d9, 120, 420);
+
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 800);
+
+// ---------- lights ----------
+const sun = new THREE.DirectionalLight(0xfff2dd, 1.6);
+sun.position.set(60, 90, 40);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -120; sun.shadow.camera.right = 120;
+sun.shadow.camera.top = 120; sun.shadow.camera.bottom = -120;
+sun.shadow.camera.far = 300;
+scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xbfd9ff, 0x3a4a2a, 0.9));
+
+// ---------- ground ----------
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(300, 64),
+  new THREE.MeshStandardMaterial({ color: 0x4d7a3a, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// ---------- track: rounded rectangle ----------
+const trackGroup = new THREE.Group();
+scene.add(trackGroup);
+
+function roundedRectPoints(hw, hh, r, seg = 16) {
+  const pts = [];
+  const corners = [
+    [ hw - r,  hh - r, 0],
+    [-hw + r,  hh - r, Math.PI / 2],
+    [-hw + r, -hh + r, Math.PI],
+    [ hw - r, -hh + r, Math.PI * 1.5],
+  ];
+  for (const [cx, cz, start] of corners) {
+    for (let i = 0; i <= seg; i++) {
+      const a = start + (i / seg) * Math.PI / 2;
+      pts.push(new THREE.Vector2(cx + Math.cos(a) * r, cz + Math.sin(a) * r));
+    }
+  }
+  return pts;
+}
+
+const hw = 90, hh = 55, rr = 30, roadHalf = 9;
+const centerPts = roundedRectPoints(hw, hh, rr);
+const centerCurve = new THREE.CatmullRomCurve3(centerPts.map(p => new THREE.Vector3(p.x, 0, p.y)), true);
+
+// Build road ribbon from curve
+const roadSegs = 300;
+const roadGeo = new THREE.BufferGeometry();
+const verts = [], uvs = [], indices = [];
+for (let i = 0; i <= roadSegs; i++) {
+  const t = i / roadSegs;
+  const p = centerCurve.getPointAt(t);
+  const tan = centerCurve.getTangentAt(t).normalize();
+  const side = new THREE.Vector3(-tan.z, 0, tan.x);
+  const l = p.clone().addScaledVector(side, -roadHalf);
+  const r = p.clone().addScaledVector(side, roadHalf);
+  verts.push(l.x, 0.02, l.z, r.x, 0.02, r.z);
+  uvs.push(0, t * 40, 1, t * 40);
+  if (i < roadSegs) {
+    const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
+    indices.push(a, b, c, b, d, c);
+  }
+}
+roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+roadGeo.setIndex(indices);
+roadGeo.computeVertexNormals();
+
+// road texture (asphalt with center dashes)
+const rc = document.createElement('canvas'); rc.width = 128; rc.height = 256;
+const rctx = rc.getContext('2d');
+rctx.fillStyle = '#33363d'; rctx.fillRect(0, 0, 128, 256);
+rctx.fillStyle = '#e8e8e8'; rctx.fillRect(60, 0, 8, 90);
+const roadTex = new THREE.CanvasTexture(rc);
+roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
+const road = new THREE.Mesh(roadGeo, new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.95 }));
+road.receiveShadow = true;
+trackGroup.add(road);
+
+// start/finish line
+const startP = centerCurve.getPointAt(0);
+const startTan = centerCurve.getTangentAt(0).normalize();
+const startSide = new THREE.Vector3(-startTan.z, 0, startTan.x);
+const lineGeo = new THREE.PlaneGeometry(roadHalf * 2, 2);
+const lineMesh = new THREE.Mesh(lineGeo, new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.8 }));
+lineMesh.rotation.x = -Math.PI / 2;
+lineMesh.rotation.z = Math.atan2(startTan.x, startTan.z) - Math.PI / 2;
+lineMesh.position.set(startP.x, 0.035, startP.z);
+trackGroup.add(lineMesh);
+
+// decorative cones / trees
+const treeGeo = new THREE.ConeGeometry(2, 6, 8);
+const trunkGeo = new THREE.CylinderGeometry(0.5, 0.6, 2, 6);
+const treeMat = new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 1 });
+const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5b3a22, roughness: 1 });
+const treeGroup = new THREE.Group();
+for (let i = 0; i < 60; i++) {
+  const t = Math.random();
+  const p = centerCurve.getPointAt(t);
+  const tan = centerCurve.getTangentAt(t).normalize();
+  const side = new THREE.Vector3(-tan.z, 0, tan.x);
+  const off = (Math.random() < 0.5 ? -1 : 1) * (roadHalf + 8 + Math.random() * 60);
+  const pos = p.clone().addScaledVector(side, off);
+  if (pos.length() > 280) continue;
+  const tree = new THREE.Group();
+  const trunk = new THREE.Mesh(trunkGeo, trunkMat); trunk.position.y = 1; trunk.castShadow = true;
+  const top = new THREE.Mesh(treeGeo, treeMat); top.position.y = 5; top.castShadow = true;
+  tree.add(trunk, top);
+  tree.position.set(pos.x, 0, pos.z);
+  const s = 0.8 + Math.random() * 1.6; tree.scale.setScalar(s);
+  treeGroup.add(tree);
+}
+scene.add(treeGroup);
+
+// ---------- car ----------
+const car = new THREE.Group();
+const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe63946, metalness: 0.5, roughness: 0.35 });
+const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.7, 4.0), bodyMat);
+body.position.y = 0.75; body.castShadow = true;
+const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 2.0), new THREE.MeshStandardMaterial({ color: 0x1c2733, metalness: 0.7, roughness: 0.2 }));
+cabin.position.set(0, 1.35, -0.2); cabin.castShadow = true;
+car.add(body, cabin);
+
+const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.4, 16);
+wheelGeo.rotateZ(Math.PI / 2);
+const wheelMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.9 });
+const wheels = [];
+for (const [x, z] of [[-1.0, 1.3], [1.0, 1.3], [-1.0, -1.3], [1.0, -1.3]]) {
+  const w = new THREE.Mesh(wheelGeo, wheelMat);
+  w.position.set(x, 0.45, z); w.castShadow = true;
+  car.add(w); wheels.push(w);
+}
+scene.add(car);
+
+// ---------- input ----------
+const keys = {};
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'KeyR') resetCar();
+  if (e.code === 'KeyC') cameraMode = 1 - cameraMode;
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- physics ----------
+const state = {
+  pos: startP.clone().addScaledVector(startSide, 0),
+  heading: Math.atan2(startTan.x, startTan.z),
+  speed: 0,
+  steer: 0,
+};
+const MAX_SPEED = 42, MAX_REV = -12, ACCEL = 26, BRAKE = 40, DRAG = 0.6, STEER_RATE = 2.4;
+
+function resetCar() {
+  state.pos.copy(startP);
+  state.heading = Math.atan2(startTan.x, startTan.z);
+  state.speed = 0; state.steer = 0;
+  lapStart = performance.now(); lastLapT = -1; lap = 1;
+  document.getElementById('lap').textContent = lap;
+}
+
+// ---------- lap timing ----------
+let lap = 1, lapStart = performance.now(), lastLapT = -1, bestLap = null;
+let prevT = 0;
+const bestEl = document.getElementById('best');
+const lapEl = document.getElementById('lap');
+const speedEl = document.getElementById('speed');
+
+function fmt(ms) {
+  const m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000), mm = Math.floor((ms % 1000) / 10);
+  return `${m}:${String(s).padStart(2, '0')}.${String(mm).padStart(2, '0')}`;
+}
+
+// track parameterization for lap detection (closest t along curve)
+function nearestT(pos) {
+  let bestT = 0, bestD = Infinity;
+  for (let i = 0; i < 200; i++) {
+    const t = i / 200;
+    const p = centerCurve.getPointAt(t);
+    const d = (p.x - pos.x) ** 2 + (p.z - pos.z) ** 2;
+    if (d < bestD) { bestD = d; bestT = t; }
+  }
+  return bestT;
+}
+
+resetCar();
+let cameraMode = 0;
+
+// ---------- main loop ----------
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  const fwd = keys['KeyW'] || keys['ArrowUp'];
+  const rev = keys['KeyS'] || keys['ArrowDown'];
+  const left = keys['KeyA'] || keys['ArrowLeft'];
+  const right = keys['KeyD'] || keys['ArrowRight'];
+
+  if (fwd) state.speed += ACCEL * dt;
+  else if (rev) state.speed -= (state.speed > 0 ? BRAKE : ACCEL * 0.6) * dt;
+  else state.speed -= Math.sign(state.speed) * Math.min(Math.abs(state.speed), DRAG * 8 * dt);
+
+  state.speed = THREE.MathUtils.clamp(state.speed, MAX_REV, MAX_SPEED);
+
+  const steerInput = (left ? 1 : 0) - (right ? 1 : 0);
+  state.steer = THREE.MathUtils.lerp(state.steer, steerInput, 1 - Math.exp(-8 * dt));
+
+  const speedFactor = THREE.MathUtils.clamp(Math.abs(state.speed) / 10, 0, 1);
+  state.heading += state.steer * STEER_RATE * speedFactor * dt * Math.sign(state.speed >= 0 ? 1 : -1);
+
+  const dir = new THREE.Vector3(Math.sin(state.heading), 0, Math.cos(state.heading));
+  state.pos.addScaledVector(dir, state.speed * dt);
+
+  // stay within world
+  const d = Math.hypot(state.pos.x, state.pos.z);
+  if (d > 285) {
+    state.pos.multiplyScalar(285 / d);
+    state.speed *= 0.5;
+  }
+
+  car.position.set(state.pos.x, 0.1, state.pos.z);
+  car.rotation.y = state.heading;
+  car.rotation.z = -state.steer * 0.08 * speedFactor;
+  car.rotation.x = THREE.MathUtils.clamp(-state.speed * 0.0012, -0.05, 0.05);
+  for (const w of wheels) w.rotation.x += state.speed * dt * 2.2;
+  wheels[0].rotation.y = state.steer * 0.4;
+  wheels[1].rotation.y = state.steer * 0.4;
+
+  // lap detection
+  const t = nearestT(state.pos);
+  if (prevT > 0.85 && t < 0.15 && state.speed > 5) {
+    const now = performance.now();
+    const lapTime = now - lapStart;
+    if (lapTime > 5000) {
+      if (!bestLap || lapTime < bestLap) {
+        bestLap = lapTime;
+        bestEl.textContent = fmt(bestLap);
+      }
+      lap++; lapEl.textContent = lap;
+    }
+    lapStart = now;
+  }
+  prevT = t;
+
+  // camera
+  const camDist = cameraMode === 0 ? 9 : 16;
+  const camHeight = cameraMode === 0 ? 4.2 : 9;
+  const behind = dir.clone().multiplyScalar(-camDist);
+  const desired = new THREE.Vector3(state.pos.x + behind.x, camHeight, state.pos.z + behind.z);
+  camera.position.lerp(desired, 1 - Math.exp(-6 * dt));
+  camera.lookAt(state.pos.x + dir.x * 6, 1.2, state.pos.z + dir.z * 6);
+
+  speedEl.textContent = Math.round(Math.abs(state.speed) * 3.6);
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

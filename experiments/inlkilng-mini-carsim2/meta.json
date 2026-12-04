@@ -1,0 +1,11 @@
+{
+  "title": "CarSim",
+  "description": "A self-contained 3D arcade driving sim (offline-friendly, no CDN).",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
+  "date": "2026-11-22",
+  "type": "game",
+  "tags": ["three.js", "inlkilng-mini"],
+  "url": "",
+  "thumbnail": "",
+  "draft": false
+}

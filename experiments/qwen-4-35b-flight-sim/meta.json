@@ -1,0 +1,11 @@
+{
+  "title": "PlaneSim",
+  "description": "A tiny offline flight simulator built with three.js — no build step, no network needed.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple flight sim?",
+  "date": "2026-12-04",
+  "type": "game",
+  "tags": ["three.js", "qwen-4-35b"],
+  "url": "",
+  "thumbnail": "",
+  "draft": false
+}

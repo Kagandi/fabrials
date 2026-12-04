@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>carsim 🏎️</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0e14; }
+    canvas { display: block; }
+
+    #hud {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,.55);
+      user-select: none;
+    }
+
+    #topbar {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 10px; align-items: stretch;
+    }
+    .lapbox {
+      background: rgba(10, 14, 22, .55);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 15px;
+      letter-spacing: .04em;
+      backdrop-filter: blur(4px);
+    }
+    .lapbox.small { font-size: 12px; opacity: .85; }
+    .lapbox span { font-variant-numeric: tabular-nums; }
+    #curTime { font-weight: 700; }
+
+    #speedo {
+      position: absolute; right: 26px; bottom: 20px;
+      font-size: 64px; font-weight: 800; line-height: 1;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    #speedo small { font-size: 16px; font-weight: 500; opacity: .75; margin-left: 6px; }
+
+    #gear {
+      position: absolute; right: 30px; bottom: 96px;
+      font-size: 22px; font-weight: 700;
+      width: 40px; height: 40px; line-height: 38px; text-align: center;
+      border: 2px solid rgba(255,255,255,.5); border-radius: 50%;
+      background: rgba(10,14,22,.45);
+    }
+
+    #help {
+      position: absolute; left: 18px; bottom: 16px;
+      font-size: 12px; opacity: .8; line-height: 1.7;
+    }
+    #help b { font-weight: 700; }
+
+    #toast {
+      position: absolute; top: 76px; left: 50%; transform: translateX(-50%);
+      font-size: 20px; font-weight: 700; letter-spacing: .06em;
+      opacity: 0; transition: opacity .25s;
+      color: #ffd479;
+    }
+    #toast.show { opacity: 1; }
+
+    #warn {
+      position: absolute; top: 118px; left: 50%; transform: translateX(-50%);
+      font-size: 13px; color: #ff9c9c; opacity: 0; transition: opacity .3s;
+    }
+    #warn.show { opacity: 1; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./node_modules/three/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <div id="topbar">
+      <div class="lapbox">LAP <span id="lapCount">0</span></div>
+      <div class="lapbox" id="curTime">0:00.000</div>
+      <div class="lapbox small">LAST <span id="lastTime">--:--.---</span></div>
+      <div class="lapbox small">BEST <span id="bestTime">--:--.---</span></div>
+    </div>
+    <div id="toast"></div>
+    <div id="warn">way off track — press <b>R</b> to reset</div>
+    <div id="gear">N</div>
+    <div id="speedo"><span id="speed">0</span><small>km/h</small></div>
+    <div id="help">
+      <b>W/↑</b> gas &nbsp; <b>S/↓</b> brake/reverse &nbsp; <b>A/D or ←/→</b> steer<br>
+      <b>SPACE</b> handbrake (drift!) &nbsp; <b>R</b> reset &nbsp; <b>M</b> engine sound <span id="sndState">(off)</span>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

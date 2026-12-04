@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight Sim — Three.js</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: 'Courier New', monospace; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; top: 14px; left: 14px; color: #7dff8a;
+    background: rgba(0, 20, 0, 0.55); padding: 10px 16px; border-radius: 8px;
+    font-size: 15px; line-height: 1.55; pointer-events: none; white-space: pre;
+    border: 1px solid #2a5; text-shadow: 0 0 6px rgba(125,255,138,.6);
+  }
+  #msg {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    color: #fff; background: rgba(0,0,0,.55); padding: 8px 18px; border-radius: 8px;
+    font-size: 13px; pointer-events: none; text-align: center;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="msg"></div>
+<script src="bundle.js"></script>
+</body>
+</html>

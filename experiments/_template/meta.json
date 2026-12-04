@@ -1,6 +1,7 @@
 {
   "title": "Name of the experiment",
   "description": "One or two sentences shown on the main page.",
+  "prompt": "The prompt you gave the model to create this experiment.",
   "date": "2026-12-04",
   "type": "game",
   "tags": ["llm", "prompt"],

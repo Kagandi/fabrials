@@ -37,6 +37,7 @@ The GitHub Action in `.github/workflows/pages.yml` runs that on every push to
    {
      "title": "Word game",
      "description": "A prompt that turns a word list into a playable game.",
+     "prompt": "i'm on a plane with no wifi and bored. can you build me a word game?",
      "date": "2026-12-04",
      "type": "game",
      "tags": ["llm", "prompt"],
@@ -46,6 +47,8 @@ The GitHub Action in `.github/workflows/pages.yml` runs that on every push to
    }
    ```
 
+   - `prompt` — the prompt you gave the model to make it (kept for posterity;
+     not shown on the site).
    - `url` — leave empty to link to the folder; set a full URL if it is hosted
      elsewhere.
    - `thumbnail` — optional path relative to the experiment folder.

@@ -1,0 +1,11 @@
+{
+  "title": "Dino Dash",
+  "description": "An endless dino runner built with three.js — dodge cacti and birds.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple dino sim?",
+  "date": "2026-11-25",
+  "type": "game",
+  "tags": ["three.js", "inlkilng-mini"],
+  "url": "",
+  "thumbnail": "",
+  "draft": false
+}

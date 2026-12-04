@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dino Dash — Three.js</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #f7f3e8; font-family: 'Courier New', monospace; }
+  #game { position: fixed; inset: 0; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; top: 18px; right: 28px; text-align: right;
+    color: #3d3d3d; user-select: none; pointer-events: none; z-index: 10;
+  }
+  #score { font-size: 28px; font-weight: bold; letter-spacing: 2px; }
+  #best { font-size: 14px; color: #8a8a8a; margin-top: 4px; }
+  #overlay {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px;
+    background: rgba(247,243,232,0.88); z-index: 20; transition: opacity 0.3s;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #overlay h1 { font-size: 42px; letter-spacing: 6px; color: #3d3d3d; }
+  #overlay p { color: #777; font-size: 15px; }
+  #overlay .keys { color: #555; font-size: 14px; line-height: 1.8; }
+  #restart-btn {
+    font-family: inherit; font-size: 18px; letter-spacing: 2px; padding: 12px 34px;
+    background: #3d3d3d; color: #f7f3e8; border: none; border-radius: 6px;
+    cursor: pointer; transition: transform 0.1s;
+  }
+  #restart-btn:hover { transform: scale(1.05); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div id="score">0</div>
+  <div id="best">BEST 0</div>
+</div>
+<div id="overlay">
+  <h1>DINO DASH</h1>
+  <div class="keys">
+    <div><b>SPACE</b> / <b>↑</b> — Jump</div>
+    <div><b>↓</b> — Duck</div>
+  </div>
+  <p id="status">Press SPACE to start</p>
+  <button id="restart-btn">RESTART</button>
+</div>
+<script type="module" src="dino.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "planesim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A tiny offline flight simulator built with three.js",
+  "scripts": {
+    "start": "python3 -m http.server 8000"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

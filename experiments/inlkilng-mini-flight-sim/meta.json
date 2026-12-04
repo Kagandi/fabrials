@@ -1,0 +1,11 @@
+{
+  "title": "Flight Sim",
+  "description": "A three.js flight simulator with soft shadows and distance fog, bundled with esbuild.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple flight sim?",
+  "date": "2026-11-22",
+  "type": "game",
+  "tags": ["three.js", "inlkilng-mini"],
+  "url": "",
+  "thumbnail": "",
+  "draft": false
+}

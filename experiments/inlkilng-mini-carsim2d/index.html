@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plane Car Sim</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; overflow: hidden;
+    background: #0d1117; color: #e6edf3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; border-bottom: 1px solid #21262d; background: #161b22;
+  }
+  h1 { font-size: 15px; margin: 0; letter-spacing: 2px; color: #58a6ff; text-transform: uppercase; }
+  .hud { display: flex; gap: 18px; font-size: 13px; }
+  .hud span b { color: #ffd76a; font-weight: 600; }
+  #wrap { position: relative; flex: 1; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+    background: rgba(13,17,23,0.82); backdrop-filter: blur(3px);
+    text-align: center; padding: 20px;
+  }
+  #overlay.hidden { display: none; }
+  #overlay h2 { font-size: 28px; margin: 0; color: #ffd76a; letter-spacing: 1px; }
+  #overlay p { margin: 0; font-size: 14px; color: #9da7b3; line-height: 1.6; max-width: 420px; }
+  #overlay kbd {
+    background:#21262d; border:1px solid #30363d; border-bottom-width:2px;
+    border-radius:5px; padding:2px 7px; font-size:12px; color:#e6edf3;
+  }
+  #restartBtn {
+    cursor: pointer; font-family: inherit; font-size: 15px; font-weight: 700;
+    padding: 12px 28px; border-radius: 8px; border: none;
+    background: #238636; color: #fff; letter-spacing: 1px;
+  }
+  #restartBtn:hover { background: #2ea043; }
+  #flash { position:absolute; inset:0; pointer-events:none; background: rgba(255,60,60,0.35); opacity:0; transition: opacity .4s; }
+</style>
+</head>
+<body>
+<header>
+  <h1>✈ Plane Car Sim</h1>
+  <div class="hud">
+    <span>Speed <b id="speed">0</b> km/h</span>
+    <span>Score <b id="score">0</b></span>
+    <span>Lives <b id="lives">3</b></span>
+  </div>
+</header>
+<div id="wrap">
+  <canvas id="game"></canvas>
+  <div id="flash"></div>
+  <div id="overlay">
+    <h2>CAR SIM</h2>
+    <p>
+      <kbd>↑</kbd>/<kbd>W</kbd> accelerate &nbsp; <kbd>↓</kbd>/<kbd>S</kbd> brake &nbsp; <kbd>←</kbd><kbd>→</kbd> steer<br><br>
+      Dodge the traffic, collect <span style="color:#ffd76a">coins</span>. 3 lives. Good luck in flight.
+    </p>
+    <button id="restartBtn">START ENGINE</button>
+  </div>
+</div>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const wrap = document.getElementById('wrap');
+const overlay = document.getElementById('overlay');
+const flash = document.getElementById('flash');
+const speedEl = document.getElementById('speed');
+const scoreEl = document.getElementById('score');
+const livesEl = document.getElementById('lives');
+const restartBtn = document.getElementById('restartBtn');
+
+let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+function resize() {
+  const r = wrap.getBoundingClientRect();
+  W = r.width; H = r.height;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const keys = {};
+window.addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  keys[e.key.toLowerCase()] = true;
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+// --- Game state ---
+const state = {
+  running: false, over: false,
+  roadW: 0, roadX: 0,
+  car: { x: 0, y: 0, vx: 0, vy: 0, angle: -Math.PI/2 },
+  traffic: [], coins: [], particles: [],
+  speed: 0, score: 0, lives: 3, distance: 0,
+  spawnTimer: 0, coinTimer: 0, time: 0, shake: 0,
+};
+
+function reset() {
+  state.roadW = Math.min(W * 0.55, 460);
+  state.roadX = (W - state.roadW) / 2;
+  state.car = { x: W/2, y: H * 0.78, vx: 0, vy: 0, angle: -Math.PI/2 };
+  state.traffic = []; state.coins = []; state.particles = [];
+  state.speed = 0; state.score = 0; state.lives = 3;
+  state.distance = 0; state.spawnTimer = 0; state.coinTimer = 0;
+  state.time = 0; state.shake = 0; state.over = false; state.running = true;
+  overlay.classList.add('hidden');
+  updateHUD();
+}
+
+function updateHUD() {
+  speedEl.textContent = Math.round(Math.hypot(state.car.vx, state.car.vy) * 0.55);
+  scoreEl.textContent = Math.floor(state.score);
+  livesEl.textContent = state.lives;
+}
+
+function spawnTraffic() {
+  const lanes = 3;
+  const laneW = state.roadW / lanes;
+  const lane = Math.floor(Math.random() * lanes);
+  const x = state.roadX + lane * laneW + laneW / 2;
+  const dir = Math.random() < 0.55 ? 1 : -1; // 1 = same direction (slower), -1 = oncoming
+  const speed = dir === 1 ? 60 + Math.random() * 70 : 140 + Math.random() * 120;
+  state.traffic.push({
+    x, y: dir === 1 ? -80 : H + 80,
+    w: 34, h: 66,
+    vy: dir * speed,
+    hue: [200, 0, 45, 280, 150][Math.floor(Math.random()*5)],
+  });
+}
+
+function spawnCoin() {
+  const lane = Math.floor(Math.random() * 3);
+  const laneW = state.roadW / 3;
+  state.coins.push({
+    x: state.roadX + lane * laneW + laneW * (0.3 + Math.random() * 0.4),
+    y: H + 40, r: 11, taken: false, spin: Math.random() * Math.PI * 2,
+  });
+}
+
+function burst(x, y, color, n = 12) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = 40 + Math.random() * 160;
+    state.particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life: 0.5 + Math.random()*0.4, color });
+  }
+}
+
+function hitTest(a, b) {
+  // circle-ish vs rect
+  const dx = Math.max(Math.abs(a.x - b.x) - b.w/2, 0);
+  const dy = Math.max(Math.abs(a.y - b.y) - b.h/2, 0);
+  return dx*dx + dy*dy < a.r * a.r;
+}
+
+function update(dt) {
+  state.time += dt;
+  const c = state.car;
+
+  // Input
+  const accel = (keys['arrowup'] || keys['w']) ? 420 : 0;
+  const brake = (keys['arrowdown'] || keys['s']) ? 520 : 0;
+  const left = (keys['arrowleft'] || keys['a']);
+  const right = (keys['arrowright'] || keys['d']);
+
+  // Car physics (2D, free movement but road-clamped)
+  const forward = { x: Math.cos(c.angle), y: Math.sin(c.angle) };
+  const spd = c.vx * forward.x + c.vy * forward.y;
+
+  let newSpd = spd + (accel - brake) * dt;
+  newSpd *= (1 - Math.min(1, 0.9 * dt)); // drag
+  if (brake && spd < 5) newSpd = 0;
+  newSpd = Math.max(-160, Math.min(430, newSpd));
+
+  // Steering (only effective when moving)
+  const steerRate = (left ? -1 : 0) + (right ? 1 : 0);
+  const steerEff = Math.min(1, Math.abs(spd) / 90);
+  c.angle += steerRate * 2.6 * steerEff * dt * (spd < 0 ? -1 : 1);
+
+  // Drift / lateral friction
+  const lateral = { x: -Math.sin(c.angle), y: Math.cos(c.angle) };
+  let latSpd = c.vx * lateral.x + c.vy * lateral.y;
+  latSpd *= (1 - Math.min(1, 4.5 * dt));
+  const fx = Math.cos(c.angle), fy = Math.sin(c.angle);
+  c.vx = fx * newSpd + lateral.x * latSpd;
+  c.vy = fy * newSpd + lateral.y * latSpd;
+
+  c.x += c.vx * dt; c.y += c.vy * dt;
+
+  // Clamp to screen
+  c.x = Math.max(20, Math.min(W - 20, c.x));
+  c.y = Math.max(60, Math.min(H - 20, c.y));
+
+  // Off-road slowdown
+  const onRoad = c.x > state.roadX + 16 && c.x < state.roadX + state.roadW - 16;
+  if (!onRoad) {
+    c.vx *= (1 - Math.min(1, 2.2 * dt)); c.vy *= (1 - Math.min(1, 2.2 * dt));
+    if (Math.random() < 0.4) state.particles.push({
+      x: c.x + (Math.random()-0.5)*20, y: c.y + 20,
+      vx: (Math.random()-0.5)*40, vy: 30+Math.random()*40,
+      life: 0.6, color: '#7a5c3d'
+    });
+  }
+
+  // Score from forward motion
+  state.distance += Math.max(0, -c.vy) * dt;
+  state.score += Math.max(0, -c.vy) * dt * 0.05;
+
+  // Spawn
+  state.spawnTimer -= dt;
+  if (state.spawnTimer <= 0) {
+    spawnTraffic();
+    state.spawnTimer = Math.max(0.35, 0.95 - state.distance * 0.0004) * (0.6 + Math.random() * 0.8);
+  }
+  state.coinTimer -= dt;
+  if (state.coinTimer <= 0) {
+    spawnCoin();
+    state.coinTimer = 1.4 + Math.random() * 1.6;
+  }
+
+  // Update traffic
+  const scroll = Math.max(0, -c.vy); // world scrolls down as car moves up
+  for (const t of state.traffic) {
+    t.y += (t.vy + scroll * 0.35) * dt;
+  }
+  state.traffic = state.traffic.filter(t => t.y > -120 && t.y < H + 140);
+
+  for (const coin of state.coins) {
+    coin.y += scroll * 0.55 * dt + 20 * dt;
+    coin.spin += dt * 6;
+  }
+  state.coins = state.coins.filter(coin => !coin.taken && coin.y < H + 60);
+
+  // Collisions
+  const carCircle = { x: c.x, y: c.y, r: 22 };
+  for (const t of state.traffic) {
+    if (hitTest(carCircle, t)) {
+      // crash
+      burst(c.x, c.y, '#ff6b6b', 18);
+      state.shake = 0.5;
+      flash.style.opacity = '1';
+      setTimeout(() => flash.style.opacity = '0', 120);
+      state.lives--;
+      state.traffic = state.traffic.filter(o => o !== t);
+      c.vx = (Math.random()-0.5) * 300; c.vy = 200;
+      state.score = Math.max(0, state.score - 25);
+      updateHUD();
+      if (state.lives <= 0) { gameOver(); return; }
+      break;
+    }
+  }
+  for (const coin of state.coins) {
+    const d = Math.hypot(coin.x - c.x, coin.y - c.y);
+    if (d < 26) {
+      coin.taken = true;
+      state.score += 15;
+      burst(coin.x, coin.y, '#ffd76a', 10);
+      updateHUD();
+    }
+  }
+
+  // Particles
+  for (const p of state.particles) {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+  }
+  state.particles = state.particles.filter(p => p.life > 0);
+
+  state.shake = Math.max(0, state.shake - dt);
+  updateHUD();
+}
+
+function gameOver() {
+  state.running = false; state.over = true;
+  overlay.classList.remove('hidden');
+  overlay.querySelector('h2').textContent = 'WRECKED!';
+  overlay.querySelector('p').innerHTML =
+    `Final score <b style="color:#ffd76a">${Math.floor(state.score)}</b> &nbsp;·&nbsp; distance <b>${Math.floor(state.distance/10)} m</b><br><br>Press <kbd>R</kbd> or hit the button to go again.`;
+  restartBtn.textContent = 'DRIVE AGAIN';
+}
+
+// --- Drawing ---
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  if (state.shake > 0) {
+    ctx.translate((Math.random()-0.5) * state.shake * 22, (Math.random()-0.5) * state.shake * 22);
+  }
+
+  // Grass
+  ctx.fillStyle = '#14532d';
+  ctx.fillRect(0, 0, W, H);
+  // Grass stripes
+  ctx.fillStyle = '#166534';
+  const stripeH = 46;
+  const off = (state.distance * 0.5) % (stripeH * 2);
+  for (let y = -stripeH * 2 + off; y < H; y += stripeH * 2) ctx.fillRect(0, y, W, stripeH);
+
+  // Road
+  ctx.fillStyle = '#2b2f36';
+  ctx.fillRect(state.roadX, 0, state.roadW, H);
+  // Edge lines
+  ctx.fillStyle = '#e6edf3';
+  ctx.fillRect(state.roadX + 4, 0, 5, H);
+  ctx.fillRect(state.roadX + state.roadW - 9, 0, 5, H);
+  // Lane dashes
+  ctx.fillStyle = '#ffd76a';
+  const dashH = 44, gap = 34;
+  const dOff = (state.distance * 0.5) % (dashH + gap);
+  for (let i = 1; i < 3; i++) {
+    const x = state.roadX + (state.roadW / 3) * i;
+    for (let y = -dashH + dOff; y < H; y += dashH + gap) {
+      ctx.fillRect(x - 3, y, 6, dashH);
+    }
+  }
+
+  // Coins
+  for (const coin of state.coins) {
+    const w = Math.abs(Math.cos(coin.spin)) * coin.r;
+    ctx.save();
+    ctx.translate(coin.x, coin.y);
+    ctx.fillStyle = '#ffd76a';
+    ctx.beginPath(); ctx.ellipse(0, 0, Math.max(2, w), coin.r, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#b8860b';
+    ctx.beginPath(); ctx.ellipse(0, 0, Math.max(1, w*0.55), coin.r*0.55, 0, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Traffic
+  for (const t of state.traffic) drawCar(t.x, t.y, t.vy > 0 ? Math.PI / 2 : -Math.PI / 2, t.hue, t.w, t.h);
+
+  // Particles
+  for (const p of state.particles) {
+    ctx.globalAlpha = Math.max(0, p.life * 2);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+  }
+  ctx.globalAlpha = 1;
+
+  // Player car
+  drawCar(state.car.x, state.car.y, state.car.angle, 210, 34, 62);
+
+  ctx.restore();
+}
+
+function drawCar(x, y, angle, hue, w, h) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle + Math.PI / 2);
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  roundRect(-w/2 + 3, -h/2 + 4, w, h, 10); ctx.fill();
+  // body
+  ctx.fillStyle = `hsl(${hue}, 75%, 52%)`;
+  roundRect(-w/2, -h/2, w, h, 10); ctx.fill();
+  // cabin
+  ctx.fillStyle = `hsl(${hue}, 55%, 32%)`;
+  roundRect(-w/2 + 6, -h/4, w - 12, h * 0.42, 5); ctx.fill();
+  // windshield
+  ctx.fillStyle = '#bfe3ff';
+  roundRect(-w/2 + 7, -h/2 + 8, w - 14, 10, 4); ctx.fill();
+  // wheels
+  ctx.fillStyle = '#111';
+  const ww = 6, wh = 13;
+  ctx.fillRect(-w/2 - 2, -h/2 + 8, ww, wh);
+  ctx.fillRect(w/2 - ww + 2, -h/2 + 8, ww, wh);
+  ctx.fillRect(-w/2 - 2, h/2 - 21, ww, wh);
+  ctx.fillRect(w/2 - ww + 2, h/2 - 21, ww, wh);
+  ctx.restore();
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  if (state.running) update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+restartBtn.addEventListener('click', () => {
+  overlay.querySelector('h2').textContent = 'CAR SIM';
+  overlay.querySelector('p').innerHTML = '<kbd>↑</kbd>/<kbd>W</kbd> accelerate &nbsp; <kbd>↓</kbd>/<kbd>S</kbd> brake &nbsp; <kbd>←</kbd><kbd>→</kbd> steer<br><br>Dodge the traffic, collect <span style="color:#ffd76a">coins</span>. 3 lives. Good luck in flight.';
+  restartBtn.textContent = 'START ENGINE';
+  reset();
+});
+window.addEventListener('keydown', e => {
+  if ((e.key === 'r' || e.key === 'R' || e.key === ' ') && state.over) restartBtn.click();
+});
+</script>
+</body>
+</html>

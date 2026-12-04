@@ -1,0 +1,11 @@
+{
+  "title": "Plane-Vibes Car Sim",
+  "description": "A three.js arcade car sim with throttle, brake, steering, and a camera toggle.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
+  "date": "2026-11-22",
+  "type": "game",
+  "tags": ["three.js", "inlkilng-mini"],
+  "url": "",
+  "thumbnail": "",
+  "draft": false
+}

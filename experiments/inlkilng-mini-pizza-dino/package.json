@@ -1,0 +1,12 @@
+{
+  "name": "dino-dash",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dino Dash — an endless runner built with three.js",
+  "scripts": {
+    "start": "python3 -m http.server 8766 --directory ."
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

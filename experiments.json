@@ -1,1 +1,118 @@
-[]
+[
+  {
+    "slug": "qwen-4-35b-carsim",
+    "title": "Carsim",
+    "description": "A tiny, fully-offline 3D car simulator built on three.js.",
+    "date": "2026-12-04",
+    "type": "game",
+    "tags": [
+      "three.js",
+      "qwen-4-35b"
+    ],
+    "url": "experiments/qwen-4-35b-carsim/",
+    "thumbnail": ""
+  },
+  {
+    "slug": "inlkilng-mini-carsim",
+    "title": "Plane Car Sim 3D",
+    "description": "A 3D car sim packed into a single HTML file — three.js and all, inlined.",
+    "date": "2026-12-04",
+    "type": "game",
+    "tags": [
+      "three.js",
+      "inlkilng-mini"
+    ],
+    "url": "experiments/inlkilng-mini-carsim/",
+    "thumbnail": ""
+  },
+  {
+    "slug": "qwen-4-35b-flight-sim",
+    "title": "PlaneSim",
+    "description": "A tiny offline flight simulator built with three.js — no build step, no network needed.",
+    "date": "2026-12-04",
+    "type": "game",
+    "tags": [
+      "three.js",
+      "qwen-4-35b"
+    ],
+    "url": "experiments/qwen-4-35b-flight-sim/",
+    "thumbnail": ""
+  },
+  {
+    "slug": "inlkilng-mini-pizza-dino",
+    "title": "Dino Dash",
+    "description": "An endless dino runner built with three.js — dodge cacti and birds.",
+    "date": "2026-11-25",
+    "type": "game",
+    "tags": [
+      "three.js",
+      "inlkilng-mini"
+    ],
+    "url": "experiments/inlkilng-mini-pizza-dino/",
+    "thumbnail": ""
+  },
+  {
+    "slug": "inlkilng-mini-pizza-pizzeria",
+    "title": "Slice & Dice Pizzeria",
+    "description": "Run a pizza shop: take orders, bake pies, add toppings, and earn money. Vanilla JS, no dependencies.",
+    "date": "2026-11-23",
+    "type": "game",
+    "tags": [
+      "inlkilng-mini"
+    ],
+    "url": "experiments/inlkilng-mini-pizza-pizzeria/",
+    "thumbnail": ""
+  },
+  {
+    "slug": "inlkilng-mini-carsim2",
+    "title": "CarSim",
+    "description": "A self-contained 3D arcade driving sim (offline-friendly, no CDN).",
+    "date": "2026-11-22",
+    "type": "game",
+    "tags": [
+      "three.js",
+      "inlkilng-mini"
+    ],
+    "url": "experiments/inlkilng-mini-carsim2/",
+    "thumbnail": ""
+  },
+  {
+    "slug": "inlkilng-mini-flight-sim",
+    "title": "Flight Sim",
+    "description": "A three.js flight simulator with soft shadows and distance fog, bundled with esbuild.",
+    "date": "2026-11-22",
+    "type": "game",
+    "tags": [
+      "three.js",
+      "inlkilng-mini"
+    ],
+    "url": "experiments/inlkilng-mini-flight-sim/",
+    "thumbnail": ""
+  },
+  {
+    "slug": "inlkilng-mini-carsim2d",
+    "title": "Plane Car Sim (2D)",
+    "description": "A 2D canvas car sim with no dependencies.",
+    "date": "2026-11-22",
+    "type": "game",
+    "tags": [
+      "canvas",
+      "inlkilng-mini"
+    ],
+    "url": "experiments/inlkilng-mini-carsim2d/",
+    "thumbnail": ""
+  },
+  {
+    "slug": "inlkilng-mini-carsim3",
+    "title": "Plane-Vibes Car Sim",
+    "description": "A three.js arcade car sim with throttle, brake, steering, and a camera toggle.",
+    "date": "2026-11-22",
+    "type": "game",
+    "tags": [
+      "three.js",
+      "inlkilng-mini"
+    ],
+    "url": "experiments/inlkilng-mini-carsim3/",
+    "thumbnail": ""
+  }
+]

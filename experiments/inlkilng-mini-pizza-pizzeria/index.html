@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slice &amp; Dice Pizzeria</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🍕 Slice &amp; Dice Pizzeria</h1>
+    <div class="stats">
+      <div class="stat">💰 <span id="money">0</span></div>
+      <div class="stat">⏱ <span id="timer">120</span>s</div>
+      <div class="stat">🎯 Goal <span id="goal">150</span></div>
+      <div class="stat">😊 <span id="served">0</span></div>
+    </div>
+  </header>
+
+  <div id="kitchen">
+    <!-- Customer queue -->
+    <div id="queue-area">
+      <div id="queue-label">CUSTOMERS</div>
+      <div id="queue"></div>
+    </div>
+
+    <!-- Counter -->
+    <div id="counter">
+      <div class="counter-top"></div>
+      <div class="counter-front">SLICE &amp; DICE</div>
+    </div>
+
+    <!-- Kitchen -->
+    <div id="kitchen-area">
+      <div class="panel" id="prep-panel">
+        <h2>🧑‍🍳 Prep</h2>
+        <div class="base-row">
+          <button class="base-btn selected" data-base="classic">Classic</button>
+          <button class="base-btn" data-base="thin">Thin</button>
+          <button class="base-btn" data-base="stuffed">Stuffed</button>
+        </div>
+        <div class="topping-grid" id="topping-grid"></div>
+        <div class="build-preview">
+          <div class="pizza-display" id="pizza-display"></div>
+          <div class="build-info" id="build-info">Add toppings…</div>
+        </div>
+        <button id="clear-btn" class="btn secondary">🗑 Clear</button>
+        <button id="bake-btn" class="btn primary" disabled>🔥 Bake</button>
+      </div>
+
+      <div class="panel" id="oven-panel">
+        <h2>🔥 Oven</h2>
+        <div class="oven">
+          <div class="oven-glow"></div>
+          <div id="oven-pizza" class="oven-pizza hidden"></div>
+          <div id="oven-progress" class="progress"><div id="oven-progress-bar"></div></div>
+          <div id="oven-status">Oven empty</div>
+        </div>
+        <div class="ready-slot">
+          <div id="ready-pizza" class="ready-pizza hidden"></div>
+          <div id="ready-label">No ready pizza</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Start screen -->
+  <div class="overlay" id="start-screen">
+    <div class="card">
+      <h1>🍕 Slice &amp; Dice Pizzeria</h1>
+      <p>Run the kitchen! Build pizzas to match each customer's order before their patience runs out.</p>
+      <ul>
+        <li>🧑‍🍳 Pick a base &amp; toppings, then <b>Bake</b></li>
+        <li>🔥 Pizza cooks for a few seconds in the oven</li>
+        <li>👆 Click a customer to serve them a finished pizza</li>
+        <li>💰 Correct order = payout. Wrong = no pay. Patience runs out = they leave grumpy</li>
+      </ul>
+      <button class="btn primary big" id="start-btn">Start Shift</button>
+    </div>
+  </div>
+
+  <!-- End screen -->
+  <div class="overlay hidden" id="end-screen">
+    <div class="card">
+      <h1 id="end-title">Shift Over!</h1>
+      <p id="end-summary"></p>
+      <button class="btn primary big" id="restart-btn">Play Again</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

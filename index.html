@@ -22,18 +22,100 @@
 
   <main>
     <div class="toolbar">
-      <p class="count">0 experiments</p>
+      <p class="count">9 experiments</p>
       <div class="filters" role="group" aria-label="Filter experiments by tag">
         <button class="filter" type="button" data-filter="*" aria-pressed="true">all</button>
+        <button class="filter" type="button" data-filter="inlkilng-mini" aria-pressed="false">inlkilng-mini</button>
+        <button class="filter" type="button" data-filter="three.js" aria-pressed="false">three.js</button>
+        <button class="filter" type="button" data-filter="qwen-4-35b" aria-pressed="false">qwen-4-35b</button>
+        <button class="filter" type="button" data-filter="canvas" aria-pressed="false">canvas</button>
       </div>
     </div>
 
     <section class="grid" aria-label="Experiments">
-
+        <article class="card" data-tags="three.js qwen-4-35b">
+          <a class="card-link" href="experiments/qwen-4-35b-carsim/">
+            
+            <div class="card-meta"><span class="badge">game</span><time datetime="2026-12-04">Dec 4, 2026</time></div>
+            <h2>Carsim</h2>
+            <p class="card-description">A tiny, fully-offline 3D car simulator built on three.js.</p>
+            <ul class="tags"><li>three.js</li><li>qwen-4-35b</li></ul>
+          </a>
+        </article>
+        <article class="card" data-tags="three.js inlkilng-mini">
+          <a class="card-link" href="experiments/inlkilng-mini-carsim/">
+            
+            <div class="card-meta"><span class="badge">game</span><time datetime="2026-12-04">Dec 4, 2026</time></div>
+            <h2>Plane Car Sim 3D</h2>
+            <p class="card-description">A 3D car sim packed into a single HTML file — three.js and all, inlined.</p>
+            <ul class="tags"><li>three.js</li><li>inlkilng-mini</li></ul>
+          </a>
+        </article>
+        <article class="card" data-tags="three.js qwen-4-35b">
+          <a class="card-link" href="experiments/qwen-4-35b-flight-sim/">
+            
+            <div class="card-meta"><span class="badge">game</span><time datetime="2026-12-04">Dec 4, 2026</time></div>
+            <h2>PlaneSim</h2>
+            <p class="card-description">A tiny offline flight simulator built with three.js — no build step, no network needed.</p>
+            <ul class="tags"><li>three.js</li><li>qwen-4-35b</li></ul>
+          </a>
+        </article>
+        <article class="card" data-tags="three.js inlkilng-mini">
+          <a class="card-link" href="experiments/inlkilng-mini-pizza-dino/">
+            
+            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-25">Nov 25, 2026</time></div>
+            <h2>Dino Dash</h2>
+            <p class="card-description">An endless dino runner built with three.js — dodge cacti and birds.</p>
+            <ul class="tags"><li>three.js</li><li>inlkilng-mini</li></ul>
+          </a>
+        </article>
+        <article class="card" data-tags="inlkilng-mini">
+          <a class="card-link" href="experiments/inlkilng-mini-pizza-pizzeria/">
+            
+            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-23">Nov 23, 2026</time></div>
+            <h2>Slice &amp; Dice Pizzeria</h2>
+            <p class="card-description">Run a pizza shop: take orders, bake pies, add toppings, and earn money. Vanilla JS, no dependencies.</p>
+            <ul class="tags"><li>inlkilng-mini</li></ul>
+          </a>
+        </article>
+        <article class="card" data-tags="three.js inlkilng-mini">
+          <a class="card-link" href="experiments/inlkilng-mini-carsim2/">
+            
+            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
+            <h2>CarSim</h2>
+            <p class="card-description">A self-contained 3D arcade driving sim (offline-friendly, no CDN).</p>
+            <ul class="tags"><li>three.js</li><li>inlkilng-mini</li></ul>
+          </a>
+        </article>
+        <article class="card" data-tags="three.js inlkilng-mini">
+          <a class="card-link" href="experiments/inlkilng-mini-flight-sim/">
+            
+            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
+            <h2>Flight Sim</h2>
+            <p class="card-description">A three.js flight simulator with soft shadows and distance fog, bundled with esbuild.</p>
+            <ul class="tags"><li>three.js</li><li>inlkilng-mini</li></ul>
+          </a>
+        </article>
+        <article class="card" data-tags="canvas inlkilng-mini">
+          <a class="card-link" href="experiments/inlkilng-mini-carsim2d/">
+            
+            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
+            <h2>Plane Car Sim (2D)</h2>
+            <p class="card-description">A 2D canvas car sim with no dependencies.</p>
+            <ul class="tags"><li>canvas</li><li>inlkilng-mini</li></ul>
+          </a>
+        </article>
+        <article class="card" data-tags="three.js inlkilng-mini">
+          <a class="card-link" href="experiments/inlkilng-mini-carsim3/">
+            
+            <div class="card-meta"><span class="badge">game</span><time datetime="2026-11-22">Nov 22, 2026</time></div>
+            <h2>Plane-Vibes Car Sim</h2>
+            <p class="card-description">A three.js arcade car sim with throttle, brake, steering, and a camera toggle.</p>
+            <ul class="tags"><li>three.js</li><li>inlkilng-mini</li></ul>
+          </a>
+        </article>
     </section>
-      <div class="empty">
-        <p>No experiments yet. Add one under <code>experiments/&lt;slug&gt;/</code> with a <code>meta.json</code>, then run <code>node scripts/build.mjs</code>.</p>
-      </div>
+
   </main>
 
   <footer class="site-footer">
