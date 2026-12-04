@@ -1,0 +1,12 @@
+# experiments/ holds LLM-generated playground code (games built from prompts),
+# where inline comments are part of the generated output. Keep the comment
+# checks focused on hand-written code elsewhere in the repo.
+exclude = [
+  "*/migrations/*",
+  "*/vendor/*",
+  "*/node_modules/*",
+  "*/.venv/*",
+  "*_pb2.py",
+  "*_pb2_grpc.py",
+  "*/experiments/*",
+]
