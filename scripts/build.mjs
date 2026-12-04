@@ -2,7 +2,7 @@
 // Builds index.html and experiments.json from the metadata in experiments/*/meta.json.
 // No dependencies: run with `node scripts/build.mjs`.
 
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,6 +35,85 @@ const toIsoDate = (value) => {
 };
 
 const warn = (message) => console.warn(`warning: ${message}`);
+
+const isExternal = (ref) => /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref);
+
+// Relative files (./x, ../x) and, for HTML attributes, plain names like "game.js".
+const isRelative = (ref) => ref.startsWith("./") || ref.startsWith("../");
+
+const collectHtmlRefs = (html) => {
+  const refs = [];
+  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) refs.push(match[1]);
+  for (const match of html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)) {
+    try {
+      const walk = (value) => {
+        if (typeof value === "string") refs.push(value);
+        else if (value && typeof value === "object") Object.values(value).forEach(walk);
+      };
+      walk(JSON.parse(match[1]));
+    } catch {
+      warn("could not parse an import map; skipping its targets");
+    }
+  }
+  return refs;
+};
+
+const collectJsImports = (source) => {
+  const imports = [];
+  const patterns = [
+    /\bfrom\s+['"]([^'"]+)['"]/g,
+    /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
+    /\bimport\s+['"]([^'"]+)['"]/g,
+  ];
+  for (const pattern of patterns) {
+    for (const match of source.matchAll(pattern)) imports.push(match[1]);
+  }
+  return imports;
+};
+
+const checkAssets = async (experiments) => {
+  let missing = 0;
+  for (const experiment of experiments) {
+    const dir = path.join(experimentsDir, experiment.slug);
+    const refs = [];
+
+    try {
+      const html = await readFile(path.join(dir, "index.html"), "utf8");
+      for (const ref of collectHtmlRefs(html)) {
+        if (!isExternal(ref) && !ref.startsWith("/")) refs.push({ base: dir, ref });
+      }
+    } catch {
+      continue;
+    }
+
+    const files = await readdir(dir, { recursive: true, withFileTypes: true });
+    for (const file of files) {
+      if (!file.isFile() || !file.name.endsWith(".js")) continue;
+      const full = path.join(file.parentPath ?? file.path, file.name);
+      if (full.includes(`${path.sep}node_modules${path.sep}`)) continue;
+      const source = await readFile(full, "utf8");
+      for (const ref of collectJsImports(source)) {
+        if (isRelative(ref)) refs.push({ base: path.dirname(full), ref });
+      }
+    }
+
+    const seen = new Set();
+    for (const { base, ref } of refs) {
+      const target = ref.split("?")[0].split("#")[0];
+      if (!target) continue;
+      const resolved = path.resolve(base, target);
+      if (seen.has(resolved)) continue;
+      seen.add(resolved);
+      try {
+        await stat(resolved);
+      } catch {
+        warn(`experiments/${experiment.slug}: missing local file "${ref}"`);
+        missing += 1;
+      }
+    }
+  }
+  return missing;
+};
 
 const loadExperiments = async () => {
   let entries;
@@ -137,6 +216,10 @@ const renderFilters = (experiments) => {
 const build = async () => {
   const site = await readJson(path.join(root, "site.json"));
   const experiments = await loadExperiments();
+  const missing = await checkAssets(experiments);
+  if (missing > 0) {
+    warn(`${missing} referenced file${missing === 1 ? "" : "s"} missing; those experiments may not load`);
+  }
 
   const cards = experiments.map(renderCard).join("\n");
   const filters = renderFilters(experiments);

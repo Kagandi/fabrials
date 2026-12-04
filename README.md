@@ -26,6 +26,16 @@ that start with `_` or `.`), sorts by date, and writes the root `index.html`.
 The GitHub Action in `.github/workflows/pages.yml` runs that on every push to
 `main` and deploys the result.
 
+## Shared assets
+
+Experiments that `import ... from "three"` resolve it through an import map to
+`assets/vendor/three.module.js` (vendored three.js r187), so they work on Pages
+with no `node_modules` install and no CDN. See `assets/vendor/README.md`.
+
+The build also checks every local `src`/`href` and relative JS import, and warns
+about missing files — a missing `node_modules/...` target shows up immediately
+instead of as a blank game on the live site.
+
 ## Adding an experiment
 
 1. Copy `experiments/_template/` to `experiments/<slug>/` (the folder name is
