@@ -1,0 +1,12 @@
+{
+  "title": "Dino 3D",
+  "description": "A paper-white dino runner in three.js. Jump the cacti, duck the birds, and chase a best score in this minimal low-poly take on the chrome dino. One HTML file, fully offline.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+  "date": "2026-12-05",
+  "type": "game",
+  "badge": "3D",
+  "tags": ["one-shot", "three.js", "inkling-mini"],
+  "url": "",
+  "thumbnail": "cover.png",
+  "draft": false
+}

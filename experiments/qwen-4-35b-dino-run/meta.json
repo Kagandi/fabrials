@@ -1,0 +1,12 @@
+{
+  "title": "Dino Run 3D",
+  "description": "The chrome dino reborn in three.js — jump the cacti, duck the pterodactyls, and outrun the night. One tiny scene, fully offline.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+  "date": "2026-12-05",
+  "type": "game",
+  "badge": "3D",
+  "tags": ["one-shot", "three.js", "qwen-4-35b"],
+  "url": "",
+  "thumbnail": "cover.png",
+  "draft": false
+}

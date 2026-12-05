@@ -1,0 +1,12 @@
+{
+  "title": "Dino Night Run",
+  "description": "A low-poly dino runner under a purple night sky. Jump the cacti, follow the dashed lane past pyramid silhouettes and stars, and chase your best score. One HTML file, fully offline.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+  "date": "2026-12-05",
+  "type": "game",
+  "badge": "3D",
+  "tags": ["one-shot", "three.js", "inkling"],
+  "url": "",
+  "thumbnail": "cover.png",
+  "draft": false
+}

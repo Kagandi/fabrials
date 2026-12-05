@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inkling Dino 3D</title>
+<style>
+  :root { color-scheme: dark; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1b1035; font-family: "Courier New", monospace; }
+  #game { position: fixed; inset: 0; display: block; }
+  #hud {
+    position: fixed; top: 18px; left: 0; right: 0; text-align: center;
+    pointer-events: none; z-index: 10;
+  }
+  #score {
+    display: inline-block; font-size: clamp(28px, 5vw, 44px); font-weight: bold;
+    color: #f5e9d0; letter-spacing: 0.15em;
+    text-shadow: 0 2px 0 #000, 0 0 18px rgba(255, 220, 130, 0.45);
+  }
+  #hint {
+    margin-top: 6px; font-size: 12px; color: #c9b8e8; letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  #overlay {
+    position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(ellipse at center, rgba(27,16,53,0.55), rgba(10,6,24,0.92));
+    transition: opacity 0.35s ease;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #overlay h1 {
+    font-size: clamp(30px, 7vw, 58px); color: #ffe9b0; letter-spacing: 0.12em;
+    text-shadow: 0 3px 0 #000, 0 0 30px rgba(255, 180, 80, 0.5);
+  }
+  #overlay p { color: #d8c9ee; font-size: clamp(13px, 2vw, 17px); letter-spacing: 0.1em; }
+  #overlay button {
+    font-family: inherit; font-size: 18px; letter-spacing: 0.2em; font-weight: bold;
+    padding: 14px 38px; color: #1b1035; background: #ffd76a; border: none; border-radius: 8px;
+    cursor: pointer; box-shadow: 0 4px 0 #b98a2e, 0 0 26px rgba(255, 215, 106, 0.35);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  #overlay button:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #b98a2e, 0 0 34px rgba(255,215,106,0.55); }
+  #overlay button:active { transform: translateY(2px); box-shadow: 0 2px 0 #b98a2e; }
+  #best { color: #9d8cc4; font-size: 13px; letter-spacing: 0.2em; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div id="score">0</div>
+  <div id="hint">Space / ↑ / tap to jump</div>
+</div>
+<div id="overlay">
+  <h1>INKLINDINO 3D</h1>
+  <p id="overlay-sub">Press space or tap to start</p>
+  <button id="start-btn">START</button>
+  <div id="best">BEST 0</div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "../../assets/vendor/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------- renderer / scene ----------
+const canvas = document.getElementById('game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a1746);
+scene.fog = new THREE.Fog(0x2a1746, 22, 70);
+
+const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 200);
+camera.position.set(0, 4.6, 7.2);
+camera.lookAt(0, 1.6, -6);
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xffd9a0, 0x2a1746, 0.85));
+const sun = new THREE.DirectionalLight(0xffe2b0, 2.1);
+sun.position.set(6, 12, 4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
+sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
+sun.shadow.camera.far = 40;
+scene.add(sun);
+
+// ---------- world ----------
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 220),
+  new THREE.MeshStandardMaterial({ color: 0x3a2358, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.z = -90;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// scrolling lane dashes (speed cue)
+const dashes = [];
+const dashGeo = new THREE.BoxGeometry(0.35, 0.08, 2.4);
+const dashMat = new THREE.MeshStandardMaterial({ color: 0xf5d98a, emissive: 0x6b4d1a, emissiveIntensity: 0.5 });
+for (let i = 0; i < 14; i++) {
+  const d = new THREE.Mesh(dashGeo, dashMat);
+  d.position.set(0, 0.05, -i * 8);
+  scene.add(d);
+  dashes.push(d);
+}
+
+// distant pyramids / hills as silhouettes
+const ridgeMat = new THREE.MeshStandardMaterial({ color: 0x241338, roughness: 1 });
+const ridges = [];
+for (let i = 0; i < 10; i++) {
+  const h = 4 + Math.random() * 9;
+  const r = new THREE.Mesh(new THREE.ConeGeometry(3 + Math.random() * 4, h, 4), ridgeMat);
+  r.position.set((Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 14), h / 2, -20 - i * 9 - Math.random() * 5);
+  r.rotation.y = Math.random() * Math.PI;
+  scene.add(r);
+  ridges.push(r);
+}
+
+// stars
+{
+  const starGeo = new THREE.BufferGeometry();
+  const pts = [];
+  for (let i = 0; i < 260; i++) {
+    pts.push((Math.random() - 0.5) * 160, 8 + Math.random() * 55, -30 - Math.random() * 90);
+  }
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff3d0, size: 0.35, sizeAttenuation: true })));
+}
+
+// ---------- dino ----------
+const dino = new THREE.Group();
+const bodyMat = new THREE.MeshStandardMaterial({ color: 0x6ee07a, roughness: 0.6 });
+const bellyMat = new THREE.MeshStandardMaterial({ color: 0xe8ffd8, roughness: 0.7 });
+const darkMat = new THREE.MeshStandardMaterial({ color: 0x2e7a3a, roughness: 0.7 });
+
+const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.55, 0.9, 6, 12), bodyMat);
+body.rotation.x = Math.PI / 2;
+body.position.y = 1.05;
+body.castShadow = true;
+dino.add(body);
+
+const belly = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 0.8, 6, 12), bellyMat);
+belly.rotation.x = Math.PI / 2;
+belly.position.set(0, 0.95, 0.22);
+belly.scale.set(0.9, 1, 1);
+dino.add(belly);
+
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 18, 14), bodyMat);
+head.position.set(0, 1.65, -0.85);
+head.scale.set(0.85, 0.8, 1.15);
+head.castShadow = true;
+dino.add(head);
+
+const snout = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.45), bellyMat);
+snout.position.set(0, 1.55, -1.35);
+dino.add(snout);
+
+for (const s of [-1, 1]) {
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  eye.position.set(s * 0.22, 1.8, -1.05);
+  dino.add(eye);
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshStandardMaterial({ color: 0x111111 }));
+  pupil.position.set(s * 0.22, 1.82, -1.14);
+  dino.add(pupil);
+  const crest = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 4), darkMat);
+  crest.position.set(0, 2.05, -0.55 + s * 0); // single crest centered
+  crest.visible = false;
+  dino.add(crest);
+}
+const crest = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.45, 4), darkMat);
+crest.position.set(0, 2.08, -0.62);
+crest.castShadow = true;
+dino.add(crest);
+
+const tail = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.1, 10), bodyMat);
+tail.rotation.x = -Math.PI / 2 - 0.35;
+tail.position.set(0, 1.05, 1.05);
+tail.castShadow = true;
+dino.add(tail);
+
+const legGeo = new THREE.BoxGeometry(0.26, 0.7, 0.32);
+const legL = new THREE.Mesh(legGeo, darkMat);
+const legR = new THREE.Mesh(legGeo, darkMat);
+legL.position.set(-0.28, 0.42, 0.1);
+legR.position.set(0.28, 0.42, 0.1);
+legL.castShadow = legR.castShadow = true;
+dino.add(legL, legR);
+
+const armGeo = new THREE.BoxGeometry(0.14, 0.45, 0.18);
+const armL = new THREE.Mesh(armGeo, bodyMat);
+const armR = new THREE.Mesh(armGeo, bodyMat);
+armL.position.set(-0.5, 1.15, -0.5);
+armR.position.set(0.5, 1.15, -0.5);
+dino.add(armL, armR);
+
+scene.add(dino);
+
+// ---------- cacti ----------
+const cactusMat = new THREE.MeshStandardMaterial({ color: 0x37b34a, roughness: 0.75 });
+const cactusDark = new THREE.MeshStandardMaterial({ color: 0x22802f, roughness: 0.8 });
+
+function makeCactus() {
+  const g = new THREE.Group();
+  const main = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.1, 4, 10), cactusMat);
+  main.position.y = 0.85;
+  main.castShadow = true;
+  g.add(main);
+  // arms
+  const armH = 0.35 + Math.random() * 0.3;
+  const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.5, 4, 8), cactusDark);
+  arm.position.set(0.38, 0.75, 0);
+  arm.rotation.z = -0.5;
+  g.add(arm);
+  const arm2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.4, 4, 8), cactusDark);
+  arm2.position.set(-0.38, 0.95, 0);
+  arm2.rotation.z = 0.5;
+  g.add(arm2);
+  const scale = 0.8 + Math.random() * 0.7;
+  g.scale.setScalar(scale);
+  return g;
+}
+
+const obstacles = [];
+let spawnTimer = 0;
+let nextGap = 2.2;
+
+function spawnCactus() {
+  const c = makeCactus();
+  c.position.set((Math.random() - 0.5) * 0.4, 0, -70);
+  scene.add(c);
+  obstacles.push(c);
+}
+
+// ---------- game state ----------
+const state = {
+  mode: 'menu', // menu | playing | over
+  speed: 10,
+  distance: 0,
+  score: 0,
+  best: Number(localStorage.getItem('inkling-dino-best') || 0),
+  vy: 0,
+  grounded: true,
+  y: 0,
+  t: 0,
+};
+
+const gravity = -34;
+const jumpVel = 12.5;
+
+const overlay = document.getElementById('overlay');
+const overlaySub = document.getElementById('overlay-sub');
+const startBtn = document.getElementById('start-btn');
+const scoreEl = document.getElementById('score');
+const bestEl = document.getElementById('best');
+const hintEl = document.getElementById('hint');
+
+bestEl.textContent = 'BEST ' + state.best;
+
+function startGame() {
+  // clear obstacles
+  for (const o of obstacles) scene.remove(o);
+  obstacles.length = 0;
+  state.mode = 'playing';
+  state.speed = 10;
+  state.distance = 0;
+  state.score = 0;
+  state.vy = 0;
+  state.grounded = true;
+  state.y = 0;
+  dino.position.y = 0;
+  dino.rotation.set(0, 0, 0);
+  overlay.classList.add('hidden');
+  hintEl.style.opacity = '1';
+  spawnTimer = 1.4;
+}
+
+function gameOver() {
+  state.mode = 'over';
+  state.best = Math.max(state.best, Math.floor(state.score));
+  localStorage.setItem('inkling-dino-best', String(state.best));
+  bestEl.textContent = 'BEST ' + state.best;
+  overlaySub.textContent = 'Score ' + Math.floor(state.score) + ' — press space or tap to retry';
+  startBtn.textContent = 'RETRY';
+  overlay.classList.remove('hidden');
+  hintEl.style.opacity = '0';
+}
+
+function jump() {
+  if (state.mode === 'menu' || state.mode === 'over') { startGame(); return; }
+  if (state.mode !== 'playing') return;
+  if (state.grounded) {
+    state.vy = jumpVel;
+    state.grounded = false;
+  }
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+    e.preventDefault();
+    jump();
+  }
+});
+canvas.addEventListener('pointerdown', jump);
+startBtn.addEventListener('click', jump);
+overlay.addEventListener('pointerdown', (e) => { if (e.target === overlay) jump(); });
+
+// ---------- main loop ----------
+const clock = new THREE.Clock();
+const camTarget = new THREE.Vector3();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  state.t += dt;
+
+  if (state.mode === 'playing') {
+    state.speed = Math.min(10 + state.distance * 0.012, 26);
+    state.distance += state.speed * dt;
+    state.score = state.distance * 0.12;
+    scoreEl.textContent = Math.floor(state.score);
+
+    // jump physics
+    if (!state.grounded) {
+      state.vy += gravity * dt;
+      state.y += state.vy * dt;
+      if (state.y <= 0) { state.y = 0; state.vy = 0; state.grounded = true; }
+    }
+    dino.position.y = state.y;
+    dino.rotation.x = state.grounded ? 0 : THREE.MathUtils.clamp(-state.vy * 0.02, -0.35, 0.45);
+
+    // run cycle
+    const run = state.t * (10 + state.speed * 0.55);
+    const swing = state.grounded ? Math.sin(run) * 0.75 : 0.45;
+    legL.rotation.x = swing;
+    legR.rotation.x = -swing;
+    armL.rotation.x = -swing * 0.7;
+    armR.rotation.x = swing * 0.7;
+    head.position.y = 1.65 + (state.grounded ? Math.abs(Math.sin(run)) * 0.07 : 0);
+    tail.rotation.z = Math.sin(state.t * 3) * 0.12;
+
+    // obstacles
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnCactus();
+      spawnTimer = nextGap / (state.speed / 10) * (0.75 + Math.random() * 0.7);
+      nextGap = 2.0;
+    }
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.position.z += state.speed * dt;
+      if (o.position.z > 6) {
+        scene.remove(o);
+        obstacles.splice(i, 1);
+        continue;
+      }
+      // collision (box approx)
+      const dz = o.position.z - 0.1;
+      if (Math.abs(dz) < 0.85 && state.y < 1.05) {
+        gameOver();
+      }
+    }
+
+    // dashes scroll
+    for (const d of dashes) {
+      d.position.z += state.speed * dt;
+      if (d.position.z > 8) d.position.z -= 14 * 8;
+    }
+    // ridges drift slowly (parallax)
+    for (const r of ridges) {
+      r.position.z += state.speed * dt * 0.18;
+      if (r.position.z > 20) r.position.z -= 110;
+    }
+
+    // camera bob
+    camera.position.y = 4.6 + (state.grounded ? Math.abs(Math.sin(run)) * 0.08 : 0);
+    camera.lookAt(0, 1.6, -6);
+  } else {
+    // idle menu sway
+    dino.position.y = Math.sin(state.t * 2.2) * 0.08;
+    dino.rotation.y = Math.sin(state.t * 0.9) * 0.15;
+    head.position.y = 1.65;
+    legL.rotation.x = 0; legR.rotation.x = 0;
+    camera.position.y = 4.6;
+    camera.lookAt(0, 1.6, -6);
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

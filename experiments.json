@@ -18,6 +18,74 @@
     "thumbnail": "experiments/qwen-4-35b-dino-3d-high/cover.png"
   },
   {
+    "slug": "inkling-mini-dino-3d",
+    "title": "Dino 3D",
+    "description": "A paper-white dino runner in three.js. Jump the cacti, duck the birds, and chase a best score in this minimal low-poly take on the chrome dino. One HTML file, fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+    "date": "2026-12-05",
+    "type": "game",
+    "badge": "3D",
+    "tags": [
+      "one-shot",
+      "three.js",
+      "inkling-mini"
+    ],
+    "duration": "",
+    "url": "experiments/inkling-mini-dino-3d/",
+    "thumbnail": "experiments/inkling-mini-dino-3d/cover.png"
+  },
+  {
+    "slug": "inkling-dino-3d-low",
+    "title": "Dino Night Run",
+    "description": "A low-poly dino runner under a purple night sky. Jump the cacti, follow the dashed lane past pyramid silhouettes and stars, and chase your best score. One HTML file, fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+    "date": "2026-12-05",
+    "type": "game",
+    "badge": "3D",
+    "tags": [
+      "one-shot",
+      "three.js",
+      "inkling"
+    ],
+    "duration": "",
+    "url": "experiments/inkling-dino-3d-low/",
+    "thumbnail": "experiments/inkling-dino-3d-low/cover.png"
+  },
+  {
+    "slug": "qwen-4-35b-dino-run",
+    "title": "Dino Run 3D",
+    "description": "The chrome dino reborn in three.js — jump the cacti, duck the pterodactyls, and outrun the night. One tiny scene, fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+    "date": "2026-12-05",
+    "type": "game",
+    "badge": "3D",
+    "tags": [
+      "one-shot",
+      "three.js",
+      "qwen-4-35b"
+    ],
+    "duration": "",
+    "url": "experiments/qwen-4-35b-dino-run/",
+    "thumbnail": "experiments/qwen-4-35b-dino-run/cover.png"
+  },
+  {
+    "slug": "qwen-4-35b-dino-run-low",
+    "title": "Dino Run Low Poly",
+    "description": "A pocket-sized low-poly take on the chrome dino — hop the cacti, duck the pterodactyls, and survive the night cycle. Every mesh, texture, and sound is generated in code. Fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+    "date": "2026-12-05",
+    "type": "game",
+    "badge": "3D",
+    "tags": [
+      "one-shot",
+      "three.js",
+      "qwen-4-35b"
+    ],
+    "duration": "",
+    "url": "experiments/qwen-4-35b-dino-run-low/",
+    "thumbnail": "experiments/qwen-4-35b-dino-run-low/cover.png"
+  },
+  {
     "slug": "qwen-4-35b-carsim",
     "title": "Carsim",
     "description": "A tiny, fully-offline 3D car simulator built on three.js.",

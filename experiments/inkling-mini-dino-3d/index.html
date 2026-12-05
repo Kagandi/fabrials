@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dino 3D — Inkling Mini</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #f7f7f2; font-family: 'Courier New', monospace; }
+  #game { position: fixed; inset: 0; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; top: 18px; left: 0; right: 0; text-align: center;
+    pointer-events: none; z-index: 10;
+  }
+  #score {
+    display: inline-block; font-size: 42px; font-weight: bold; letter-spacing: 6px;
+    color: #333; text-shadow: 2px 2px 0 #fff;
+  }
+  #best { font-size: 13px; color: #777; letter-spacing: 2px; margin-top: 4px; }
+  #overlay {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; z-index: 20;
+    background: rgba(247,247,242,0.85); backdrop-filter: blur(3px);
+    transition: opacity 0.3s;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #overlay h1 { font-size: 44px; color: #333; letter-spacing: 4px; margin-bottom: 10px; }
+  #overlay p { color: #555; margin: 6px 0; font-size: 15px; }
+  #finalScore { font-size: 28px; color: #e05a2b; font-weight: bold; margin: 8px 0; }
+  #restart {
+    margin-top: 16px; padding: 12px 34px; font-family: inherit; font-size: 18px; font-weight: bold;
+    letter-spacing: 2px; background: #333; color: #f7f7f2; border: none; border-radius: 8px;
+    cursor: pointer; box-shadow: 0 4px 0 #111; transition: transform 0.1s, box-shadow 0.1s;
+  }
+  #restart:hover { transform: translateY(2px); box-shadow: 0 2px 0 #111; }
+  #hint { position: fixed; bottom: 16px; left: 0; right: 0; text-align: center; color: #999; font-size: 12px; letter-spacing: 2px; z-index: 10; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud"><div id="score">0</div><div id="best">BEST 0</div></div>
+<div id="overlay">
+  <h1>DINO 3D</h1>
+  <p>Press <b>SPACE</b> or <b>CLICK</b> to jump</p>
+  <p><b>DOWN</b> / <b>S</b> to duck</p>
+  <button id="restart">START</button>
+</div>
+<div id="hint">SPACE / TAP — JUMP &nbsp;·&nbsp; DOWN — DUCK</div>
+
+<script type="module">
+import * as THREE from '../../assets/vendor/three.module.js';
+
+// ---------- setup ----------
+const container = document.getElementById('game');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf7f7f2);
+scene.fog = new THREE.Fog(0xf7f7f2, 18, 60);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
+camera.position.set(0, 4.2, 9);
+camera.lookAt(0, 1.4, -6);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0xd8d0c0, 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+sun.position.set(6, 12, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -12; sun.shadow.camera.right = 12;
+sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
+scene.add(sun);
+
+// ---------- ground ----------
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(300, 14),
+  new THREE.MeshStandardMaterial({ color: 0xeeece2, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.z = -10;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// horizon line / road stripe
+const stripe = new THREE.Mesh(
+  new THREE.PlaneGeometry(300, 0.18),
+  new THREE.MeshBasicMaterial({ color: 0x333333 })
+);
+stripe.rotation.x = -Math.PI / 2;
+stripe.position.set(0, 0.01, 0);
+scene.add(stripe);
+
+// scrolling dash markers on the ground
+const dashes = [];
+const dashGeo = new THREE.PlaneGeometry(2.2, 0.22);
+const dashMat = new THREE.MeshBasicMaterial({ color: 0xc9c4b4 });
+for (let i = 0; i < 24; i++) {
+  const d = new THREE.Mesh(dashGeo, dashMat);
+  d.rotation.x = -Math.PI / 2;
+  d.position.set(0, 0.012, -i * 4 + 6);
+  scene.add(d);
+  dashes.push(d);
+}
+
+// background mountains / dunes
+const duneMat = new THREE.MeshStandardMaterial({ color: 0xe2ddcf, roughness: 1 });
+for (let i = 0; i < 10; i++) {
+  const dune = new THREE.Mesh(new THREE.ConeGeometry(3 + Math.random() * 5, 2 + Math.random() * 3.5, 5), duneMat);
+  dune.position.set(-40 + i * 9 + Math.random() * 3, 0, -34 - Math.random() * 8);
+  dune.rotation.y = Math.random() * Math.PI;
+  scene.add(dune);
+}
+
+// ---------- dino ----------
+const dino = new THREE.Group();
+const dinoMat = new THREE.MeshStandardMaterial({ color: 0x3f7d44, roughness: 0.7 });
+const dinoDark = new THREE.MeshStandardMaterial({ color: 0x2c5a31, roughness: 0.7 });
+
+const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.85, 1.5), dinoMat);
+body.position.y = 1.15; body.castShadow = true;
+const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.55, 0.6), dinoMat);
+head.position.set(0, 1.85, -0.85); head.castShadow = true;
+const snout = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.4), dinoDark);
+snout.position.set(0, 1.72, -1.3); snout.castShadow = true;
+const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.06), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+eyeL.position.set(0.22, 2.0, -1.12);
+const eyeR = eyeL.clone(); eyeR.position.x = -0.22;
+const tail = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.3, 4), dinoMat);
+tail.rotation.x = -Math.PI / 2 - 0.35;
+tail.position.set(0, 1.25, 1.15); tail.castShadow = true;
+const legL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.85, 0.4), dinoDark);
+legL.position.set(0.24, 0.45, 0.25); legL.castShadow = true;
+const legR = legL.clone(); legR.position.x = -0.24;
+const armL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.45, 0.18), dinoDark);
+armL.position.set(0.42, 1.35, -0.55); armL.rotation.x = -0.9;
+const armR = armL.clone(); armR.position.x = -0.42;
+dino.add(body, head, snout, eyeL, eyeR, tail, legL, legR, armL, armR);
+scene.add(dino);
+
+// ---------- obstacles ----------
+const cactusMat = new THREE.MeshStandardMaterial({ color: 0x2e6b34, roughness: 0.8 });
+const cactusMat2 = new THREE.MeshStandardMaterial({ color: 0x3d7d41, roughness: 0.8 });
+const birdMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.6 });
+
+function makeCactus(variant) {
+  const g = new THREE.Group();
+  const h = 1.1 + variant * 0.45;
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.45, h, 0.45), cactusMat);
+  trunk.position.y = h / 2; trunk.castShadow = true;
+  g.add(trunk);
+  const armH = 0.55;
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.28, armH, 0.3), cactusMat2);
+  armL.position.set(-0.38, h * 0.62, 0); armL.castShadow = true;
+  const armR = new THREE.Mesh(new THREE.BoxGeometry(0.28, armH * 0.8, 0.3), cactusMat2);
+  armR.position.set(0.38, h * 0.72, 0); armR.castShadow = true;
+  g.add(armL, armR);
+  const stub = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.45), cactusMat2);
+  stub.position.set(-0.24, h * 0.62, 0);
+  const stub2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.45), cactusMat2);
+  stub2.position.set(0.24, h * 0.72, 0);
+  g.add(stub, stub2);
+  return g;
+}
+
+function makeBird() {
+  const g = new THREE.Group();
+  const bodyM = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.8), birdMat);
+  bodyM.castShadow = true;
+  const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.5), birdMat);
+  wingL.position.x = -0.65; wingL.castShadow = true;
+  const wingR = wingL.clone(); wingR.position.x = 0.65;
+  g.add(bodyM, wingL, wingR);
+  g.userData.wingL = wingL; g.userData.wingR = wingR;
+  g.position.y = 1.7;
+  return g;
+}
+
+const obstacles = [];
+function spawnObstacle() {
+  const roll = Math.random();
+  let obs;
+  if (roll < 0.62) {
+    obs = makeCactus(Math.random() < 0.35 ? 2 : 1);
+    obs.userData.type = 'cactus';
+  } else {
+    obs = makeBird();
+    obs.userData.type = 'bird';
+    obs.position.y = 1.6 + Math.random() * 0.6;
+  }
+  obs.position.x = 0;
+  obs.position.z = -46;
+  obs.userData.speed = 1;
+  scene.add(obs);
+  obstacles.push(obs);
+}
+
+// ---------- game state ----------
+const state = {
+  running: false,
+  score: 0,
+  best: parseInt(localStorage.getItem('dino3d-best') || '0', 10),
+  speed: 9,
+  targetSpeed: 9,
+  jumpV: 0,
+  y: 0,
+  vy: 0,
+  grounded: true,
+  ducking: false,
+  spawnTimer: 0,
+  frame: 0,
+};
+
+const scoreEl = document.getElementById('score');
+const bestEl = document.getElementById('best');
+const overlay = document.getElementById('overlay');
+const restartBtn = document.getElementById('restart');
+bestEl.textContent = 'BEST ' + state.best;
+
+restartBtn.addEventListener('click', startGame);
+
+function startGame() {
+  // clear obstacles
+  for (const o of obstacles) scene.remove(o);
+  obstacles.length = 0;
+  state.running = true;
+  state.score = 0;
+  state.speed = 9;
+  state.targetSpeed = 9;
+  state.vy = 0; state.y = 0; state.grounded = true;
+  state.ducking = false;
+  state.spawnTimer = 1.2;
+  dino.position.y = 0;
+  dino.scale.set(1, 1, 1);
+  overlay.classList.add('hidden');
+  restartBtn.textContent = 'START';
+}
+
+function gameOver() {
+  state.running = false;
+  state.best = Math.max(state.best, Math.floor(state.score));
+  localStorage.setItem('dino3d-best', String(state.best));
+  bestEl.textContent = 'BEST ' + state.best;
+  overlay.classList.remove('hidden');
+  overlay.innerHTML = `
+    <h1>GAME OVER</h1>
+    <div id="finalScore">SCORE ${Math.floor(state.score)}</div>
+    <p>BEST ${state.best}</p>
+    <button id="restart">RESTART</button>`;
+  overlay.querySelector('#restart').addEventListener('click', startGame);
+}
+
+function jump() {
+  if (!state.running) { startGame(); return; }
+  if (state.grounded) {
+    state.vy = 8.6;
+    state.grounded = false;
+  }
+}
+function duck(on) {
+  state.ducking = on;
+  if (on) {
+    dino.scale.set(1, 0.62, 1.25);
+    dino.position.y = -0.18;
+  } else {
+    dino.scale.set(1, 1, 1);
+    dino.position.y = state.y;
+  }
+}
+
+addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+    e.preventDefault();
+    jump();
+  } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+    duck(true);
+  } else if (e.code === 'Enter' && !state.running) {
+    startGame();
+  }
+});
+addEventListener('keyup', (e) => {
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') duck(false);
+});
+addEventListener('pointerdown', (e) => {
+  if (e.target.closest('#overlay')) return;
+  jump();
+});
+// mobile duck via two-finger-ish: hold bottom half? Keep simple: swipe down not needed.
+
+// ---------- collision ----------
+function dinoBox() {
+  // approximate dino AABB in world space
+  const w = 0.9, h = state.ducking ? 0.55 : 1.6, d = 1.7;
+  return { x: 0, y: state.y + (state.ducking ? 0.55 : 1.1), z: 0, w, h, d };
+}
+function obstacleBox(o) {
+  if (o.userData.type === 'cactus') {
+    const trunkH = o.children[0].geometry.parameters.height;
+    return { x: 0, y: trunkH / 2, z: o.position.z, w: 0.9, h: trunkH, d: 0.5 };
+  }
+  return { x: 0, y: o.position.y, z: o.position.z, w: 1.6, h: 0.45, d: 0.7 };
+}
+function overlap(a, b) {
+  return Math.abs(a.x - b.x) * 2 < (a.w + b.w) * 0.8 &&
+         Math.abs(a.z - b.z) * 2 < (a.d + b.d) * 0.8 &&
+         Math.abs(a.y - b.y) * 2 < (a.h + b.h) * 0.8;
+}
+
+// ---------- loop ----------
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  state.frame++;
+
+  if (state.running) {
+    state.score += dt * state.speed * 0.55;
+    state.speed += dt * 0.22;
+    state.targetSpeed = state.speed;
+    state.targetSpeed = Math.min(state.targetSpeed, 22);
+
+    // score tick
+    scoreEl.textContent = Math.floor(state.score);
+
+    // physics
+    if (!state.grounded) {
+      state.vy -= 26 * dt;
+      state.y += state.vy * dt;
+      if (state.y <= 0) { state.y = 0; state.vy = 0; state.grounded = true; }
+    }
+    if (!state.ducking) dino.position.y = state.y;
+
+    // dino bob & leg animation
+    const run = Math.sin(state.frame * 0.35);
+    legL.rotation.x = run * 0.8;
+    legR.rotation.x = -run * 0.8;
+    dino.rotation.x = state.grounded ? Math.sin(state.frame * 0.35) * 0.03 : -state.vy * 0.02;
+
+    // spawn
+    state.spawnTimer -= dt;
+    if (state.spawnTimer <= 0) {
+      spawnObstacle();
+      const minGap = Math.max(0.9, 1.9 - state.score / 600);
+      state.spawnTimer = minGap + Math.random() * 1.1;
+    }
+
+    // move obstacles
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.position.z += state.speed * dt;
+      if (o.userData.type === 'bird') {
+        o.userData.wingL.rotation.z = Math.sin(state.frame * 0.3) * 0.7;
+        o.userData.wingR.rotation.z = -Math.sin(state.frame * 0.3) * 0.7;
+      }
+      if (o.position.z > 6) {
+        scene.remove(o);
+        obstacles.splice(i, 1);
+        continue;
+      }
+      const d = dinoBox();
+      const b = obstacleBox(o);
+      if (overlap(d, b)) {
+        gameOver();
+        break;
+      }
+    }
+
+    // dashes scroll
+    for (const d of dashes) {
+      d.position.z += state.speed * dt;
+      if (d.position.z > 6) d.position.z -= 24 * 4;
+    }
+  }
+
+  // subtle camera sway
+  camera.position.x = Math.sin(state.frame * 0.01) * 0.4;
+  camera.lookAt(0, 1.5, -6);
+
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
