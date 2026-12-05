@@ -180,6 +180,7 @@ const loadExperiments = async () => {
       type: meta.type ? String(meta.type) : "",
       badge: meta.badge ? String(meta.badge) : "",
       tags: Array.isArray(meta.tags) ? meta.tags.map(String) : [],
+      duration: meta.duration ? String(meta.duration) : "",
       url: meta.url ? String(meta.url) : `experiments/${slug}/`,
       thumbnail,
     });

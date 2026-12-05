@@ -29,13 +29,14 @@
   <main>
     <div class="toolbar">
       <div class="toolbar-group">
-        <p class="count" id="count" aria-live="polite">10 experiments</p>
+        <p class="count" id="count" aria-live="polite">11 experiments</p>
         <div class="filters" role="group" aria-label="Filter experiments by tag">
           <button class="filter is-active" type="button" data-filter="*" aria-pressed="true">all</button>
         <button class="filter" type="button" data-filter="one-shot" aria-pressed="false">one-shot</button>
         <button class="filter" type="button" data-filter="three.js" aria-pressed="false">three.js</button>
         <button class="filter" type="button" data-filter="inkling-mini" aria-pressed="false">inkling-mini</button>
         <button class="filter" type="button" data-filter="qwen-4-35b" aria-pressed="false">qwen-4-35b</button>
+        <button class="filter" type="button" data-filter="cloud-run" aria-pressed="false">cloud-run</button>
         </div>
       </div>
       <label class="search" for="search">
@@ -45,6 +46,25 @@
     </div>
 
     <section class="grid" aria-label="Experiments">
+        <article class="card" data-tags="one-shot three.js qwen-4-35b cloud-run" data-search="3d dino run the offline-dino classic reimagined in 3d — jump cacti, duck under pterodactyls, and chase your high score. one html file, fully offline. i&#39;m on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game? one-shot three.js qwen-4-35b cloud-run">
+          <span class="corner corner--tl" aria-hidden="true">+</span>
+          <span class="corner corner--tr" aria-hidden="true">+</span>
+          <span class="corner corner--bl" aria-hidden="true">+</span>
+          <span class="corner corner--br" aria-hidden="true">+</span>
+          <a class="thumb-link" href="experiments/qwen-4-35b-dino-3d-high/" aria-label="Open 3D Dino Run">
+            <div class="thumb"><img src="experiments/qwen-4-35b-dino-3d-high/cover.png" alt="" width="800" height="450" loading="lazy"><span class="thumb-badge">3D</span></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta"><span class="type type-game"><span class="gem" aria-hidden="true"></span>Game</span><time datetime="2026-12-05">Dec 5, 2026</time></div>
+            <h2><a href="experiments/qwen-4-35b-dino-3d-high/">3D Dino Run</a></h2>
+            <p class="card-description">The offline-dino classic reimagined in 3D — jump cacti, duck under pterodactyls, and chase your high score. One HTML file, fully offline.</p>
+            <div class="prompt">
+              <div class="prompt-head"><span class="prompt-label">Prompt</span><span class="prompt-glyph" aria-hidden="true">&lt;/&gt;</span></div>
+              <p class="prompt-text">&ldquo;i&#39;m on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?&rdquo;</p>
+            </div>
+            <ul class="tags"><li>one-shot</li><li>three.js</li><li>qwen-4-35b</li><li>cloud-run</li></ul>
+          </div>
+        </article>
         <article class="card" data-tags="one-shot three.js qwen-4-35b" data-search="carsim a tiny, fully-offline 3d car simulator built on three.js. i&#39;m on a plane with no wifi and bored. can you build me a simple car sim? one-shot three.js qwen-4-35b">
           <span class="corner corner--tl" aria-hidden="true">+</span>
           <span class="corner corner--tr" aria-hidden="true">+</span>

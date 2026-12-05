@@ -1,5 +1,23 @@
 [
   {
+    "slug": "qwen-4-35b-dino-3d-high",
+    "title": "3D Dino Run",
+    "description": "The offline-dino classic reimagined in 3D — jump cacti, duck under pterodactyls, and chase your high score. One HTML file, fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+    "date": "2026-12-05",
+    "type": "game",
+    "badge": "3D",
+    "tags": [
+      "one-shot",
+      "three.js",
+      "qwen-4-35b",
+      "cloud-run"
+    ],
+    "duration": "5:40",
+    "url": "experiments/qwen-4-35b-dino-3d-high/",
+    "thumbnail": "experiments/qwen-4-35b-dino-3d-high/cover.png"
+  },
+  {
     "slug": "qwen-4-35b-carsim",
     "title": "Carsim",
     "description": "A tiny, fully-offline 3D car simulator built on three.js.",
@@ -12,6 +30,7 @@
       "three.js",
       "qwen-4-35b"
     ],
+    "duration": "",
     "url": "experiments/qwen-4-35b-carsim/",
     "thumbnail": "experiments/qwen-4-35b-carsim/cover.png"
   },
@@ -28,6 +47,7 @@
       "three.js",
       "qwen-4-35b"
     ],
+    "duration": "",
     "url": "experiments/qwen-4-35b-flight-sim-2/",
     "thumbnail": "experiments/qwen-4-35b-flight-sim-2/cover.png"
   },
@@ -44,6 +64,7 @@
       "three.js",
       "inkling-mini"
     ],
+    "duration": "",
     "url": "experiments/inkling-mini-carsim/",
     "thumbnail": "experiments/inkling-mini-carsim/cover.png"
   },
@@ -60,6 +81,7 @@
       "three.js",
       "qwen-4-35b"
     ],
+    "duration": "",
     "url": "experiments/qwen-4-35b-flight-sim/",
     "thumbnail": "experiments/qwen-4-35b-flight-sim/cover.png"
   },
@@ -76,6 +98,7 @@
       "three.js",
       "inkling-mini"
     ],
+    "duration": "",
     "url": "experiments/inkling-mini-dino-dash/",
     "thumbnail": "experiments/inkling-mini-dino-dash/cover.png"
   },
@@ -91,6 +114,7 @@
       "one-shot",
       "inkling-mini"
     ],
+    "duration": "",
     "url": "experiments/inkling-mini-pizza-pizzeria/",
     "thumbnail": "experiments/inkling-mini-pizza-pizzeria/cover.png"
   },
@@ -107,6 +131,7 @@
       "three.js",
       "inkling-mini"
     ],
+    "duration": "",
     "url": "experiments/inkling-mini-carsim2/",
     "thumbnail": "experiments/inkling-mini-carsim2/cover.png"
   },
@@ -123,6 +148,7 @@
       "three.js",
       "inkling-mini"
     ],
+    "duration": "",
     "url": "experiments/inkling-mini-flight-sim/",
     "thumbnail": "experiments/inkling-mini-flight-sim/cover.png"
   },
@@ -138,6 +164,7 @@
       "one-shot",
       "inkling-mini"
     ],
+    "duration": "",
     "url": "experiments/inkling-mini-carsim2d/",
     "thumbnail": "experiments/inkling-mini-carsim2d/cover.png"
   },
@@ -154,6 +181,7 @@
       "three.js",
       "inkling-mini"
     ],
+    "duration": "",
     "url": "experiments/inkling-mini-carsim3/",
     "thumbnail": "experiments/inkling-mini-carsim3/cover.png"
   }

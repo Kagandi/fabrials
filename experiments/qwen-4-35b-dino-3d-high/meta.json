@@ -1,0 +1,18 @@
+{
+  "title": "3D Dino Run",
+  "description": "The offline-dino classic reimagined in 3D — jump cacti, duck under pterodactyls, and chase your high score. One HTML file, fully offline.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+  "date": "2026-12-05",
+  "type": "game",
+  "badge": "3D",
+  "tags": [
+    "one-shot",
+    "three.js",
+    "qwen-4-35b",
+    "cloud-run"
+  ],
+  "url": "",
+  "thumbnail": "cover.png",
+  "draft": false,
+  "duration": "5:40"
+}
