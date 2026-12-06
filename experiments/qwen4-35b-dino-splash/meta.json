@@ -8,5 +8,38 @@
   "tags": ["one-shot", "three.js", "qwen-4-35b"],
   "url": "",
   "thumbnail": "cover.png",
-  "draft": false
+  "draft": false,
+  "token_usage": {
+    "runs": [
+      {
+        "run": "acp_sess_bdcaec1caed9_20261206_210109_e74a4c",
+        "model": "Splash/qwen4",
+        "steps": 30,
+        "input": 885696,
+        "cached_input": 866656,
+        "fresh_input": 19040,
+        "output": 32209,
+        "total": 917905
+      },
+      {
+        "run": "interactive_session_20261206_212606_e9c5fb",
+        "model": null,
+        "steps": 46,
+        "input": 1602105,
+        "cached_input": 1464448,
+        "fresh_input": 137657,
+        "output": 214129,
+        "total": 1816234,
+        "note": "No trace.json; totals summed from trajectory.jsonl."
+      }
+    ],
+    "totals": {
+      "steps": 76,
+      "input": 2487801,
+      "cached_input": 2331104,
+      "fresh_input": 156697,
+      "output": 246338,
+      "total": 2734139
+    }
+  }
 }

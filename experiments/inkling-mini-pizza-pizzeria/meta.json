@@ -7,5 +7,27 @@
   "tags": ["one-shot", "inkling-mini"],
   "url": "",
   "thumbnail": "cover.png",
-  "draft": false
+  "draft": false,
+  "token_usage": {
+    "runs": [
+      {
+        "run": "interactive_session_20261123_181938_325046",
+        "model": null,
+        "steps": 10,
+        "input": 72171,
+        "cached_input": 66856,
+        "fresh_input": 5315,
+        "output": 11514,
+        "total": 83685
+      }
+    ],
+    "totals": {
+      "steps": 10,
+      "input": 72171,
+      "cached_input": 66856,
+      "fresh_input": 5315,
+      "output": 11514,
+      "total": 83685
+    }
+  }
 }

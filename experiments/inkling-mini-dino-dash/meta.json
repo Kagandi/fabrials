@@ -8,5 +8,27 @@
   "tags": ["one-shot", "three.js", "inkling-mini"],
   "url": "",
   "thumbnail": "cover.png",
-  "draft": false
+  "draft": false,
+  "token_usage": {
+    "runs": [
+      {
+        "run": "interactive_session_20261125_093230_dd7d7f",
+        "model": null,
+        "steps": 9,
+        "input": 53567,
+        "cached_input": 33782,
+        "fresh_input": 19785,
+        "output": 8707,
+        "total": 62274
+      }
+    ],
+    "totals": {
+      "steps": 9,
+      "input": 53567,
+      "cached_input": 33782,
+      "fresh_input": 19785,
+      "output": 8707,
+      "total": 62274
+    }
+  }
 }

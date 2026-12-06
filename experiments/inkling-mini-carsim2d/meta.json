@@ -4,8 +4,35 @@
   "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
   "date": "2026-11-22",
   "type": "game",
-  "tags": ["one-shot", "inkling-mini"],
+  "tags": [
+    "one-shot",
+    "inkling-mini"
+  ],
   "url": "",
   "thumbnail": "cover.png",
-  "draft": false
+  "draft": false,
+  "token_usage": {
+    "runs": [
+      {
+        "run": "interactive_session_20261122_134037_13464f",
+        "model": null,
+        "steps": 13,
+        "input": 125942,
+        "cached_input": 113636,
+        "fresh_input": 12306,
+        "output": 10101,
+        "total": 136043,
+        "step_range": "1-13",
+        "note": "Same session as inkling-mini-carsim; tokens split at the step where the 3D rewrite began."
+      }
+    ],
+    "totals": {
+      "steps": 13,
+      "input": 125942,
+      "cached_input": 113636,
+      "fresh_input": 12306,
+      "output": 10101,
+      "total": 136043
+    }
+  }
 }

@@ -8,5 +8,28 @@
   "tags": ["one-shot", "three.js", "inkling-mini"],
   "url": "",
   "thumbnail": "cover.png",
-  "draft": false
+  "draft": false,
+  "token_usage": {
+    "runs": [
+      {
+        "run": "acp_sess_7b9c419d7d3a_20261205_175526_2b6514",
+        "model": "Inkling 2 Mini",
+        "steps": 11,
+        "input": 119329,
+        "cached_input": 105527,
+        "fresh_input": 13802,
+        "output": 8843,
+        "total": 128172,
+        "step_range": "29-39"
+      }
+    ],
+    "totals": {
+      "steps": 11,
+      "input": 119329,
+      "cached_input": 105527,
+      "fresh_input": 13802,
+      "output": 8843,
+      "total": 128172
+    }
+  }
 }

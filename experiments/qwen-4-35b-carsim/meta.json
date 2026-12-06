@@ -8,5 +8,29 @@
   "tags": ["one-shot", "three.js", "qwen-4-35b"],
   "url": "",
   "thumbnail": "cover.png",
-  "draft": false
+  "draft": false,
+  "token_usage": {
+    "runs": [
+      {
+        "run": "interactive_session_20261204_160813_640c50",
+        "model": null,
+        "steps": 53,
+        "input": 1929690,
+        "cached_input": 1859978,
+        "fresh_input": 69712,
+        "output": 98153,
+        "total": 2027843,
+        "main_steps": 40,
+        "subagent_steps": 13
+      }
+    ],
+    "totals": {
+      "steps": 53,
+      "input": 1929690,
+      "cached_input": 1859978,
+      "fresh_input": 69712,
+      "output": 98153,
+      "total": 2027843
+    }
+  }
 }

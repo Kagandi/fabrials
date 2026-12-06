@@ -1,12 +1,50 @@
 {
   "title": "Plane Car Sim 3D",
-  "description": "A 3D car sim packed into a single HTML file — three.js and all, inlined.",
+  "description": "A 3D car sim packed into a single HTML file \u2014 three.js and all, inlined.",
   "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
   "date": "2026-12-04",
   "type": "game",
   "badge": "3D",
-  "tags": ["one-shot", "three.js", "inkling-mini"],
+  "tags": [
+    "one-shot",
+    "three.js",
+    "inkling-mini"
+  ],
   "url": "",
   "thumbnail": "cover.png",
-  "draft": false
+  "draft": false,
+  "token_usage": {
+    "runs": [
+      {
+        "run": "interactive_session_20261122_134037_13464f",
+        "model": null,
+        "steps": 34,
+        "input": 611107,
+        "cached_input": 556909,
+        "fresh_input": 54198,
+        "output": 17959,
+        "total": 629066,
+        "step_range": "14-47",
+        "note": "Same session as inkling-mini-carsim2d; tokens split at the step where the 3D rewrite began."
+      },
+      {
+        "run": "interactive_session_20261122_142655_fe4b80",
+        "model": null,
+        "steps": 15,
+        "input": 211168,
+        "cached_input": 187810,
+        "fresh_input": 23358,
+        "output": 7346,
+        "total": 218514
+      }
+    ],
+    "totals": {
+      "steps": 49,
+      "input": 822275,
+      "cached_input": 744719,
+      "fresh_input": 77556,
+      "output": 25305,
+      "total": 847580
+    }
+  }
 }
