@@ -1,5 +1,22 @@
 [
   {
+    "slug": "qwen4-35b-dino-splash",
+    "title": "Dino Splash 3D",
+    "description": "A bright low-poly dino runner across a sunlit desert. Jump the cacti, duck the pterodactyls, and chase a best score. Every mesh and sound effect is generated in code. Fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+    "date": "2026-12-06",
+    "type": "game",
+    "badge": "3D",
+    "tags": [
+      "one-shot",
+      "three.js",
+      "qwen-4-35b"
+    ],
+    "duration": "",
+    "url": "experiments/qwen4-35b-dino-splash/",
+    "thumbnail": "experiments/qwen4-35b-dino-splash/cover.png"
+  },
+  {
     "slug": "qwen-4-35b-dino-3d-high",
     "title": "3D Dino Run",
     "description": "The offline-dino classic reimagined in 3D — jump cacti, duck under pterodactyls, and chase your high score. One HTML file, fully offline.",

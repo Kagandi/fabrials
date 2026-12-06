@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>DINO 3D &mdash; endless runner</title>
+<style>
+  :root {
+    --ink: #2b2b2b;
+    --paper: #f7f7f7;
+    --accent: #4a9d4f;
+    --shadow: rgba(0, 0, 0, 0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #87ceeb;
+    font-family: "Courier New", ui-monospace, monospace;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  #game {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    position: fixed;
+    z-index: 10;
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-shadow: 1px 1px 0 var(--shadow);
+    pointer-events: none;
+  }
+
+  #scoreboard {
+    top: 18px;
+    right: 22px;
+    text-align: right;
+    font-size: 20px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  #scoreboard .hi { opacity: 0.55; font-size: 15px; }
+  #scoreboard .blink { animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  #speedbar {
+    position: fixed;
+    z-index: 10;
+    left: 22px;
+    bottom: 20px;
+    width: 160px;
+    height: 8px;
+    background: rgba(0, 0, 0, 0.18);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 1px 0 var(--shadow);
+  }
+  #speedbar > i {
+    display: block;
+    height: 100%;
+    width: 20%;
+    background: linear-gradient(90deg, #7ed957, #ffd23f, #ff6b35);
+    transition: width 0.2s linear;
+  }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+    color: var(--ink);
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.35), rgba(255,255,255,0) 70%);
+    transition: opacity 0.35s ease;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+
+  .title {
+    font-size: clamp(38px, 9vw, 84px);
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: var(--ink);
+    text-shadow: 3px 3px 0 var(--shadow);
+  }
+  .title .leaf { color: var(--accent); }
+
+  .subtitle {
+    font-size: clamp(13px, 2.4vw, 18px);
+    letter-spacing: 3px;
+    opacity: 0.7;
+  }
+
+  .dino-ascii {
+    font-size: clamp(11px, 2vw, 15px);
+    line-height: 1.15;
+    white-space: pre;
+    color: var(--ink);
+    opacity: 0.85;
+    text-shadow: none;
+  }
+
+  .prompt {
+    margin-top: 6px;
+    font-size: clamp(14px, 2.6vw, 20px);
+    letter-spacing: 3px;
+  }
+  .prompt .key {
+    display: inline-block;
+    padding: 3px 12px;
+    margin: 0 4px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    background: var(--paper);
+    box-shadow: 0 3px 0 var(--shadow);
+  }
+  .prompt.small { font-size: clamp(12px, 2.2vw, 15px); opacity: 0.75; letter-spacing: 2px; }
+
+  .gameover .title { color: #b3402f; }
+
+  .score-final {
+    font-size: clamp(18px, 4vw, 30px);
+    letter-spacing: 2px;
+  }
+  .score-final b { color: var(--accent); }
+
+  .controls-hint {
+    font-size: clamp(11px, 2vw, 14px);
+    letter-spacing: 2px;
+    opacity: 0.6;
+    line-height: 1.9;
+  }
+
+  .mute {
+    position: fixed;
+    z-index: 30;
+    top: 16px;
+    left: 18px;
+    width: 42px;
+    height: 42px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--shadow);
+    transition: transform 0.08s ease;
+  }
+  .mute:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+
+  .credit {
+    position: fixed;
+    z-index: 10;
+    bottom: 16px;
+    right: 22px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  @media (max-width: 560px) {
+    #speedbar { display: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div class="hud" id="scoreboard">
+    <div>SCORE <span id="score">00000</span></div>
+    <div class="hi">HI <span id="hiscore">00000</span></div>
+  </div>
+
+  <div id="speedbar" title="speed"><i></i></div>
+
+  <button class="mute" id="mute" aria-label="toggle sound">&#128266;</button>
+
+  <div class="credit">three.js r187 &middot; vanilla</div>
+
+  <!-- Start screen -->
+  <div class="overlay" id="start-screen">
+    <div class="dino-ascii" id="dino-ascii"></div>
+    <div class="title">DINO<span class="leaf">3D</span></div>
+    <div class="subtitle">AN ENDLESS RUNNER</div>
+    <div class="prompt">
+      PRESS <span class="key">SPACE</span> OR TAP TO START
+    </div>
+    <div class="controls-hint">
+      SPACE / &uarr; / TAP &mdash; JUMP<br />
+      &darr; / TAP-HOLD &mdash; DUCK
+    </div>
+  </div>
+
+  <!-- Game over screen -->
+  <div class="overlay gameover hidden" id="gameover-screen">
+    <div class="title">GAME OVER</div>
+    <div class="score-final">SCORE <b id="final-score">00000</b></div>
+    <div class="subtitle" id="new-best" style="display:none;">&#9733; NEW BEST &#9733;</div>
+    <div class="prompt">
+      PRESS <span class="key">SPACE</span> TO RESTART
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../assets/vendor/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
