@@ -45,6 +45,57 @@ const toIsoDate = (value) => {
 
 const warn = (message) => console.warn(`warning: ${message}`);
 
+const toCount = (value) => {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : 0;
+};
+
+// Accepts meta.token_usage with totals, per-run records, or both.
+const normalizeUsage = (usage) => {
+  if (!usage || typeof usage !== "object") return null;
+
+  const runs = Array.isArray(usage.runs)
+    ? usage.runs.filter((run) => run && typeof run === "object")
+    : [];
+  const totals = usage.totals && typeof usage.totals === "object" ? usage.totals : null;
+  const sum = (key) => runs.reduce((total, run) => total + toCount(run[key]), 0);
+  const field = (key) => (totals?.[key] != null ? toCount(totals[key]) : sum(key));
+
+  const input = field("input");
+  const cached = field("cached_input");
+  const output = field("output");
+  const steps = field("steps");
+  const fresh = totals?.fresh_input != null ? toCount(totals.fresh_input) : Math.max(0, input - cached);
+  const total = totals?.total != null ? toCount(totals.total) : input + output;
+
+  if (total === 0 && steps === 0) return null;
+
+  return {
+    runs: runs.length || 1,
+    steps,
+    input,
+    cached,
+    fresh,
+    output,
+    total,
+  };
+};
+
+const compactTokens = (value) => {
+  for (const [size, suffix] of [
+    [1e9, "B"],
+    [1e6, "M"],
+    [1e3, "k"],
+  ]) {
+    if (value >= size) {
+      const scaled = value / size;
+      const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
+      return `${Number(scaled.toFixed(digits))}${suffix}`;
+    }
+  }
+  return String(Math.round(value));
+};
+
 const isExternal = (ref) => /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref);
 
 // Relative files (./x, ../x) and, for HTML attributes, plain names like "game.js".
@@ -183,11 +234,47 @@ const loadExperiments = async () => {
       duration: meta.duration ? String(meta.duration) : "",
       url: meta.url ? String(meta.url) : `experiments/${slug}/`,
       thumbnail,
+      usage: normalizeUsage(meta.token_usage),
     });
   }
 
   experiments.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
   return experiments;
+};
+
+const renderUsage = (usage) => {
+  if (!usage) return "";
+
+  const exact = (value) => value.toLocaleString("en-US");
+  const share = (value) => (usage.total > 0 ? (value / usage.total) * 100 : 0);
+  const cachedRate = usage.input > 0 ? (usage.cached / usage.input) * 100 : 0;
+  const segments = [
+    ["cached", usage.cached],
+    ["fresh", usage.fresh],
+    ["output", usage.output],
+  ]
+    .filter(([, value]) => value > 0)
+    .map(
+      ([name, value]) =>
+        `<span class="usage-seg usage-seg--${name}" style="width:${share(value).toFixed(2)}%"></span>`,
+    )
+    .join("");
+
+  return `<div class="usage">
+              <div class="usage-head">
+                <span class="usage-label">tokens</span>
+                <span class="usage-total" title="${exact(usage.total)} tokens">${compactTokens(usage.total)}</span>
+                <span class="usage-meta">${exact(usage.steps)} steps${usage.runs > 1 ? ` · ${exact(usage.runs)} runs` : ""} · ${cachedRate.toFixed(1)}% cached</span>
+              </div>
+              <div class="usage-bar" role="img" aria-label="Token mix: ${exact(usage.cached)} cached input, ${exact(usage.fresh)} fresh input, ${exact(usage.output)} output">
+                ${segments}
+              </div>
+              <ul class="usage-legend">
+                <li><span class="usage-dot usage-dot--cached" aria-hidden="true"></span>cached ${compactTokens(usage.cached)}</li>
+                <li><span class="usage-dot usage-dot--fresh" aria-hidden="true"></span>fresh ${compactTokens(usage.fresh)}</li>
+                <li><span class="usage-dot usage-dot--output" aria-hidden="true"></span>output ${compactTokens(usage.output)}</li>
+              </ul>
+            </div>`;
 };
 
 const renderCard = (experiment) => {
@@ -224,6 +311,7 @@ const renderCard = (experiment) => {
   const search = [experiment.title, experiment.description, experiment.prompt, ...experiment.tags]
     .join(" ")
     .toLowerCase();
+  const usage = renderUsage(experiment.usage);
 
   return `        <article class="card" data-tags="${escapeHtml(experiment.tags.join(" "))}" data-search="${escapeHtml(search)}">
           <span class="corner corner--tl" aria-hidden="true">+</span>
@@ -238,6 +326,7 @@ const renderCard = (experiment) => {
             <h2><a href="${escapeHtml(experiment.url)}">${escapeHtml(experiment.title)}</a></h2>
             ${description}
             ${prompt}
+            ${usage}
             ${tagItems ? `<ul class="tags">${tagItems}</ul>` : ""}
           </div>
         </article>`;
