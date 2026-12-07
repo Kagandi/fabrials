@@ -14,5 +14,27 @@
   "url": "",
   "thumbnail": "cover.png",
   "draft": false,
-  "duration": "5:40"
+  "duration": "5:40",
+  "token_usage": {
+    "runs": [
+      {
+        "run": "acp_sess_80dfbff2493c_20261205_203136_491ba4",
+        "model": "qwen4-35b-a3b",
+        "steps": 43,
+        "input": 1266599,
+        "cached_input": 1197767,
+        "fresh_input": 68832,
+        "output": 14849,
+        "total": 1281448
+      }
+    ],
+    "totals": {
+      "steps": 43,
+      "input": 1266599,
+      "cached_input": 1197767,
+      "fresh_input": 68832,
+      "output": 14849,
+      "total": 1281448
+    }
+  }
 }

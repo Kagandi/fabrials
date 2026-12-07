@@ -14,7 +14,16 @@
     ],
     "duration": "",
     "url": "experiments/qwen4-35b-dino-splash/",
-    "thumbnail": "experiments/qwen4-35b-dino-splash/cover.png"
+    "thumbnail": "experiments/qwen4-35b-dino-splash/cover.png",
+    "usage": {
+      "runs": 2,
+      "steps": 76,
+      "input": 2487801,
+      "cached": 2331104,
+      "fresh": 156697,
+      "output": 246338,
+      "total": 2734139
+    }
   },
   {
     "slug": "qwen-4-35b-dino-3d-high",
@@ -32,7 +41,16 @@
     ],
     "duration": "5:40",
     "url": "experiments/qwen-4-35b-dino-3d-high/",
-    "thumbnail": "experiments/qwen-4-35b-dino-3d-high/cover.png"
+    "thumbnail": "experiments/qwen-4-35b-dino-3d-high/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 43,
+      "input": 1266599,
+      "cached": 1197767,
+      "fresh": 68832,
+      "output": 14849,
+      "total": 1281448
+    }
   },
   {
     "slug": "inkling-mini-dino-3d",
@@ -49,7 +67,16 @@
     ],
     "duration": "",
     "url": "experiments/inkling-mini-dino-3d/",
-    "thumbnail": "experiments/inkling-mini-dino-3d/cover.png"
+    "thumbnail": "experiments/inkling-mini-dino-3d/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 11,
+      "input": 119329,
+      "cached": 105527,
+      "fresh": 13802,
+      "output": 8843,
+      "total": 128172
+    }
   },
   {
     "slug": "inkling-dino-3d-low",
@@ -66,7 +93,16 @@
     ],
     "duration": "",
     "url": "experiments/inkling-dino-3d-low/",
-    "thumbnail": "experiments/inkling-dino-3d-low/cover.png"
+    "thumbnail": "experiments/inkling-dino-3d-low/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 8,
+      "input": 72619,
+      "cached": 59740,
+      "fresh": 12879,
+      "output": 9281,
+      "total": 81900
+    }
   },
   {
     "slug": "qwen-4-35b-dino-run",
@@ -83,7 +119,16 @@
     ],
     "duration": "",
     "url": "experiments/qwen-4-35b-dino-run/",
-    "thumbnail": "experiments/qwen-4-35b-dino-run/cover.png"
+    "thumbnail": "experiments/qwen-4-35b-dino-run/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 37,
+      "input": 2487966,
+      "cached": 2392805,
+      "fresh": 95161,
+      "output": 135668,
+      "total": 2623634
+    }
   },
   {
     "slug": "qwen-4-35b-dino-run-low",
@@ -100,7 +145,16 @@
     ],
     "duration": "",
     "url": "experiments/qwen-4-35b-dino-run-low/",
-    "thumbnail": "experiments/qwen-4-35b-dino-run-low/cover.png"
+    "thumbnail": "experiments/qwen-4-35b-dino-run-low/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 85,
+      "input": 3409099,
+      "cached": 3214428,
+      "fresh": 194671,
+      "output": 146152,
+      "total": 3555251
+    }
   },
   {
     "slug": "qwen-4-35b-carsim",
@@ -117,7 +171,16 @@
     ],
     "duration": "",
     "url": "experiments/qwen-4-35b-carsim/",
-    "thumbnail": "experiments/qwen-4-35b-carsim/cover.png"
+    "thumbnail": "experiments/qwen-4-35b-carsim/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 53,
+      "input": 1929690,
+      "cached": 1859978,
+      "fresh": 69712,
+      "output": 98153,
+      "total": 2027843
+    }
   },
   {
     "slug": "qwen-4-35b-flight-sim-2",
@@ -134,7 +197,16 @@
     ],
     "duration": "",
     "url": "experiments/qwen-4-35b-flight-sim-2/",
-    "thumbnail": "experiments/qwen-4-35b-flight-sim-2/cover.png"
+    "thumbnail": "experiments/qwen-4-35b-flight-sim-2/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 40,
+      "input": 3555515,
+      "cached": 3493587,
+      "fresh": 61928,
+      "output": 101096,
+      "total": 3656611
+    }
   },
   {
     "slug": "inkling-mini-carsim",
@@ -151,7 +223,16 @@
     ],
     "duration": "",
     "url": "experiments/inkling-mini-carsim/",
-    "thumbnail": "experiments/inkling-mini-carsim/cover.png"
+    "thumbnail": "experiments/inkling-mini-carsim/cover.png",
+    "usage": {
+      "runs": 2,
+      "steps": 49,
+      "input": 822275,
+      "cached": 744719,
+      "fresh": 77556,
+      "output": 25305,
+      "total": 847580
+    }
   },
   {
     "slug": "qwen-4-35b-flight-sim",
@@ -168,7 +249,16 @@
     ],
     "duration": "",
     "url": "experiments/qwen-4-35b-flight-sim/",
-    "thumbnail": "experiments/qwen-4-35b-flight-sim/cover.png"
+    "thumbnail": "experiments/qwen-4-35b-flight-sim/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 30,
+      "input": 1236410,
+      "cached": 1212555,
+      "fresh": 23855,
+      "output": 64284,
+      "total": 1300694
+    }
   },
   {
     "slug": "inkling-mini-dino-dash",
@@ -185,7 +275,16 @@
     ],
     "duration": "",
     "url": "experiments/inkling-mini-dino-dash/",
-    "thumbnail": "experiments/inkling-mini-dino-dash/cover.png"
+    "thumbnail": "experiments/inkling-mini-dino-dash/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 9,
+      "input": 53567,
+      "cached": 33782,
+      "fresh": 19785,
+      "output": 8707,
+      "total": 62274
+    }
   },
   {
     "slug": "inkling-mini-pizza-pizzeria",
@@ -201,7 +300,16 @@
     ],
     "duration": "",
     "url": "experiments/inkling-mini-pizza-pizzeria/",
-    "thumbnail": "experiments/inkling-mini-pizza-pizzeria/cover.png"
+    "thumbnail": "experiments/inkling-mini-pizza-pizzeria/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 10,
+      "input": 72171,
+      "cached": 66856,
+      "fresh": 5315,
+      "output": 11514,
+      "total": 83685
+    }
   },
   {
     "slug": "inkling-mini-carsim2",
@@ -218,7 +326,16 @@
     ],
     "duration": "",
     "url": "experiments/inkling-mini-carsim2/",
-    "thumbnail": "experiments/inkling-mini-carsim2/cover.png"
+    "thumbnail": "experiments/inkling-mini-carsim2/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 11,
+      "input": 58187,
+      "cached": 48631,
+      "fresh": 9556,
+      "output": 9730,
+      "total": 67917
+    }
   },
   {
     "slug": "inkling-mini-flight-sim",
@@ -235,7 +352,16 @@
     ],
     "duration": "",
     "url": "experiments/inkling-mini-flight-sim/",
-    "thumbnail": "experiments/inkling-mini-flight-sim/cover.png"
+    "thumbnail": "experiments/inkling-mini-flight-sim/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 17,
+      "input": 120148,
+      "cached": 109712,
+      "fresh": 10436,
+      "output": 10902,
+      "total": 131050
+    }
   },
   {
     "slug": "inkling-mini-carsim2d",
@@ -251,7 +377,16 @@
     ],
     "duration": "",
     "url": "experiments/inkling-mini-carsim2d/",
-    "thumbnail": "experiments/inkling-mini-carsim2d/cover.png"
+    "thumbnail": "experiments/inkling-mini-carsim2d/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 13,
+      "input": 125942,
+      "cached": 113636,
+      "fresh": 12306,
+      "output": 10101,
+      "total": 136043
+    }
   },
   {
     "slug": "inkling-mini-carsim3",
@@ -268,6 +403,15 @@
     ],
     "duration": "",
     "url": "experiments/inkling-mini-carsim3/",
-    "thumbnail": "experiments/inkling-mini-carsim3/cover.png"
+    "thumbnail": "experiments/inkling-mini-carsim3/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 19,
+      "input": 133848,
+      "cached": 117924,
+      "fresh": 15924,
+      "output": 9103,
+      "total": 142951
+    }
   }
 ]
