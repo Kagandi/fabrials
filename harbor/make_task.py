@@ -77,13 +77,18 @@ DEFAULT_ALLOWED_HOSTS = [
 # (_UV_INSTALL_DIR=/opt/harbor-acp-tools, _RUNNER_VENV_PATH=/opt/harbor-acp-venv,
 # _PYTHON_INSTALL_DIR=/opt/harbor-acp-python, Python 3.12); if Harbor moves
 # them, its setup re-provisions over the network and needs those hosts allowed.
+# agent-client-protocol is PINNED: harbor 0.28's acp_runner.py imports
+# `text_block` (and other pre-1.0 names) from `acp`, which agent-client-
+# protocol >= 1.0.0 removed — an unpinned install now breaks every ACP trial
+# with ImportError before the agent starts. 0.12.1 is the last compatible
+# release; bump it only together with a harbor upgrade that drops those imports.
 MICROHARNESS_BLOCK = """\
 # --- MicroHarness default agent (harbor/job.yaml), pre-provisioned ---
 COPY --from=ghcr.io/astral-sh/uv:0.9.7 /uv /opt/harbor-acp-tools/uv
 RUN chmod +x /opt/harbor-acp-tools/uv \
  && UV_PYTHON_INSTALL_DIR=/opt/harbor-acp-python /opt/harbor-acp-tools/uv python install 3.12 \
  && UV_PYTHON_INSTALL_DIR=/opt/harbor-acp-python /opt/harbor-acp-tools/uv venv --python 3.12 /opt/harbor-acp-venv \
- && /opt/harbor-acp-tools/uv pip install --python /opt/harbor-acp-venv/bin/python agent-client-protocol \
+ && /opt/harbor-acp-tools/uv pip install --python /opt/harbor-acp-venv/bin/python agent-client-protocol==0.12.1 \
  && /opt/harbor-acp-tools/uv tool install microharness==0.6.1
 ENV PATH="/root/.local/bin:${PATH}" """
 
