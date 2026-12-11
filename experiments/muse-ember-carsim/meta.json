@@ -1,0 +1,40 @@
+{
+  "title": "Sunset Drive",
+  "description": "Sunset Drive — a tiny offline 3D car sim in three.js. Collect 12 golden rings, drift the corners, and jump the ramp. One self-contained file, fully offline.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
+  "date": "2026-12-11",
+  "type": "game",
+  "tags": [
+    "one-shot",
+    "harbor",
+    "three.js",
+    "muse-ember-1.1",
+    "microharness"
+  ],
+  "url": "",
+  "thumbnail": "cover.png",
+  "draft": false,
+  "token_usage": {
+    "runs": [
+      {
+        "run": "muse-ember-carsim__jrcjpB2",
+        "model": "muse-ember-1.1",
+        "steps": 10,
+        "input": 54303,
+        "cached_input": 13520,
+        "fresh_input": 40783,
+        "output": 14415,
+        "total": 68718
+      }
+    ],
+    "totals": {
+      "steps": 10,
+      "input": 54303,
+      "cached_input": 13520,
+      "fresh_input": 40783,
+      "output": 14415,
+      "total": 68718
+    }
+  },
+  "duration": "1:07"
+}

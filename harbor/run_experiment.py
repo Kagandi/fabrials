@@ -211,7 +211,12 @@ def main() -> None:
         ["node", "scripts/build.mjs"], cwd=REPO_ROOT, capture_output=True, text=True
     )
     warnings = (build.stdout + build.stderr).splitlines()
-    bad = [w for w in warnings if args.slug in w and "missing" in w.lower()]
+    # Exclude the missing-thumbnail warning: cover.png is captured after
+    # install (see harbor/README.md step 4), so it must not fail the run.
+    bad = [
+        w for w in warnings
+        if args.slug in w and "missing" in w.lower() and "thumbnail" not in w.lower()
+    ]
     if bad:
         sys.exit(f"error: installed game does not resolve outside Harbor:\n" + "\n".join(bad))
     print(f"kept outside Harbor: experiments/{args.slug}/ (entrypoint: experiments/{args.slug}/index.html)")

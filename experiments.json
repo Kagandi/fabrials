@@ -27,6 +27,62 @@
     }
   },
   {
+    "slug": "muse-ember-flight-sim",
+    "title": "Skyline Drift",
+    "description": "Skyline Drift — a pocket 3D flight sim in three.js. Cruise a sunny archipelago and thread all 12 golden rings. One self-contained file, fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple flight sim?",
+    "date": "2026-12-11",
+    "type": "game",
+    "badge": "",
+    "tags": [
+      "one-shot",
+      "harbor",
+      "three.js",
+      "muse-ember-1.1",
+      "microharness"
+    ],
+    "duration": "6:17",
+    "url": "experiments/muse-ember-flight-sim/",
+    "thumbnail": "experiments/muse-ember-flight-sim/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 32,
+      "input": 1546124,
+      "cached": 1151908,
+      "fresh": 394216,
+      "output": 60511,
+      "total": 1606635
+    }
+  },
+  {
+    "slug": "muse-ember-carsim",
+    "title": "Sunset Drive",
+    "description": "Sunset Drive — a tiny offline 3D car sim in three.js. Collect 12 golden rings, drift the corners, and jump the ramp. One self-contained file, fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
+    "date": "2026-12-11",
+    "type": "game",
+    "badge": "",
+    "tags": [
+      "one-shot",
+      "harbor",
+      "three.js",
+      "muse-ember-1.1",
+      "microharness"
+    ],
+    "duration": "1:07",
+    "url": "experiments/muse-ember-carsim/",
+    "thumbnail": "experiments/muse-ember-carsim/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 10,
+      "input": 54303,
+      "cached": 13520,
+      "fresh": 40783,
+      "output": 14415,
+      "total": 68718
+    }
+  },
+  {
     "slug": "qwen4-35b-dino-splash",
     "title": "Dino Splash 3D",
     "description": "A bright low-poly dino runner across a sunlit desert. Jump the cacti, duck the pterodactyls, and chase a best score. Every mesh and sound effect is generated in code. Fully offline.",

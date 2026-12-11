@@ -1,0 +1,40 @@
+{
+  "title": "Skyline Drift",
+  "description": "Skyline Drift — a pocket 3D flight sim in three.js. Cruise a sunny archipelago and thread all 12 golden rings. One self-contained file, fully offline.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple flight sim?",
+  "date": "2026-12-11",
+  "type": "game",
+  "tags": [
+    "one-shot",
+    "harbor",
+    "three.js",
+    "muse-ember-1.1",
+    "microharness"
+  ],
+  "url": "",
+  "thumbnail": "cover.png",
+  "draft": false,
+  "token_usage": {
+    "runs": [
+      {
+        "run": "muse-ember-flight-sim__39fjmpn",
+        "model": "muse-ember-1.1",
+        "steps": 32,
+        "input": 1546124,
+        "cached_input": 1151908,
+        "fresh_input": 394216,
+        "output": 60511,
+        "total": 1606635
+      }
+    ],
+    "totals": {
+      "steps": 32,
+      "input": 1546124,
+      "cached_input": 1151908,
+      "fresh_input": 394216,
+      "output": 60511,
+      "total": 1606635
+    }
+  },
+  "duration": "6:17"
+}
