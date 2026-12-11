@@ -2,828 +2,1141 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dino Dash 3D — an offline runner</title>
-<style>
-  :root{
-    --ink:#3b2a1e; --paper:rgba(255,248,235,.92); --accent:#e4572e; --accent2:#2a9d8f;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;overflow:hidden;background:#f6c98b}
-  body{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
-  #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-  .hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;
-       padding:max(14px,env(safe-area-inset-top)) 18px 0;pointer-events:none;z-index:5}
-  .brand{font-weight:900;letter-spacing:.14em;font-size:13px;text-transform:uppercase;color:#6b3f14;
-         background:rgba(255,248,235,.65);padding:7px 12px;border-radius:999px;backdrop-filter:blur(4px)}
-  .brand small{display:block;letter-spacing:.06em;font-weight:700;font-size:10px;color:#9a6a35;text-transform:none;margin-top:2px}
-  .scorebox{text-align:right;font-variant-numeric:tabular-nums;background:rgba(255,248,235,.65);
-            padding:7px 14px;border-radius:14px;backdrop-filter:blur(4px)}
-  .scorebox .label{font-size:10px;font-weight:800;letter-spacing:.18em;color:#9a6a35}
-  #score{font-size:30px;font-weight:900;line-height:1;letter-spacing:.06em}
-  #score.flash{animation:flash .7s ease}
-  @keyframes flash{0%,60%{color:var(--accent)}100%{color:var(--ink)}}
-  #hi{font-size:12px;font-weight:800;color:#9a6a35;letter-spacing:.08em}
-  .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));
-        font-size:12.5px;font-weight:700;color:#7a4d1c;background:rgba(255,248,235,.7);padding:8px 16px;
-        border-radius:999px;pointer-events:none;z-index:5;white-space:nowrap;backdrop-filter:blur(4px)}
-  .hint b{background:#fff;border:1px solid #d9b98a;border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-weight:800;color:#5b3a16}
-  #panel{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:10;text-align:center;
-         background:var(--paper);border:3px solid #3b2a1e;border-radius:22px;padding:28px 36px 24px;
-         box-shadow:0 18px 0 -6px rgba(59,42,30,.25),0 30px 60px rgba(59,42,30,.35);max-width:min(92vw,460px)}
-  #panel.hidden{display:none}
-  #panel .emoji{font-size:44px;line-height:1}
-  #panel h1{font-size:34px;font-weight:900;letter-spacing:.02em;margin:8px 0 6px}
-  #panel p{font-size:15px;line-height:1.45;color:#6e4c25;font-weight:600}
-  #panel .best{margin-top:10px;font-weight:900;color:var(--accent2);font-size:14px;letter-spacing:.06em}
-  #actionBtn{margin-top:18px;font:inherit;font-size:17px;font-weight:900;letter-spacing:.05em;cursor:pointer;
-             background:var(--accent);color:#fff;border:3px solid #3b2a1e;border-radius:14px;padding:12px 30px;
-             box-shadow:0 5px 0 #3b2a1e;transition:transform .08s,box-shadow .08s}
-  #actionBtn:hover{transform:translateY(-1px);box-shadow:0 6px 0 #3b2a1e}
-  #actionBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #3b2a1e}
-  #actionBtn:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
-  #pausedTag{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:9;font-weight:900;letter-spacing:.2em;
-             font-size:15px;background:rgba(59,42,30,.85);color:#ffe9c4;padding:10px 22px;border-radius:999px;display:none}
-  #pausedTag.show{display:block}
-  .touch{position:fixed;bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px));z-index:8;display:none;
-         flex-direction:column;align-items:center;gap:6px;user-select:none}
-  .touch button{font:inherit;font-weight:900;font-size:15px;width:74px;height:74px;border-radius:50%;cursor:pointer;
-                border:3px solid #3b2a1e;background:rgba(255,248,235,.9);color:var(--ink);box-shadow:0 4px 0 #3b2a1e}
-  .touch button:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2a1e;background:#ffe3b3}
-  .touch span{font-size:10px;font-weight:800;letter-spacing:.12em;color:#7a4d1c;background:rgba(255,248,235,.75);padding:3px 9px;border-radius:999px}
-  #touchDuck{right:18px}
-  #touchJump{right:104px}
-  @media (pointer:coarse){ .touch{display:flex} .hint{display:none} #touchJump{right:104px} }
-  @media (max-width:560px){ #score{font-size:24px} #panel h1{font-size:27px} .brand small{display:none} }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Dino 3D Runner</title>
 <script type="importmap">
 { "imports": { "three": "../../assets/vendor/three.module.js" } }
 </script>
+<style>
+  :root{
+    --ink:#263238;
+    --paper:rgba(255,255,255,.86);
+    --accent:#ff8f3d;
+    --accent2:#3e9b4f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#8ec9e8}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    color:var(--ink);
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action:none;
+  }
+  #game{display:block;width:100vw;height:100vh;height:100dvh}
+
+  /* soft vignette over the 3D scene */
+  #vignette{
+    position:fixed;inset:0;pointer-events:none;z-index:2;
+    background:radial-gradient(ellipse at center,transparent 58%,rgba(20,30,45,.20) 100%);
+  }
+  #flash{
+    position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;
+    background:radial-gradient(ellipse at center,transparent 40%,rgba(220,40,40,.55) 100%);
+    transition:opacity .45s ease-out;
+  }
+  #flash.on{opacity:1;transition:opacity .03s}
+
+  .hud{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;
+    justify-content:space-between;align-items:flex-start;
+    padding:14px 16px;pointer-events:none}
+  .logo{
+    background:var(--paper);border:2px solid rgba(38,50,56,.85);border-radius:12px;
+    padding:7px 14px 8px;box-shadow:0 4px 0 rgba(38,50,56,.85);
+    line-height:1;
+  }
+  .logo .t1{font-weight:900;font-size:22px;letter-spacing:2px}
+  .logo .t1 b{color:var(--accent)}
+  .logo .t2{font-size:10px;font-weight:700;letter-spacing:4px;opacity:.65;margin-top:3px}
+
+  .right{display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+  .scorecard{
+    background:var(--paper);border:2px solid rgba(38,50,56,.85);border-radius:12px;
+    padding:8px 14px;box-shadow:0 4px 0 rgba(38,50,56,.85);
+    font-family:"Courier New",ui-monospace,monospace;font-weight:700;
+    font-size:17px;letter-spacing:2px;text-align:right;line-height:1.25;
+    min-width:168px;
+  }
+  .scorecard .hi{opacity:.55;font-size:13px;margin-right:8px}
+  .scorecard .label{font-size:10px;letter-spacing:3px;opacity:.55;font-family:"Trebuchet MS",sans-serif}
+  .scorecard.blink{animation:blink .28s steps(2) 4}
+  @keyframes blink{50%{background:#ffd9a8}}
+
+  .iconbtn{
+    pointer-events:auto;cursor:pointer;width:42px;height:42px;border-radius:12px;
+    background:var(--paper);border:2px solid rgba(38,50,56,.85);
+    box-shadow:0 4px 0 rgba(38,50,56,.85);
+    font-size:17px;display:flex;align-items:center;justify-content:center;
+    color:var(--ink);font-family:inherit;font-weight:800;
+  }
+  .iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(38,50,56,.85)}
+
+  /* centre prompts */
+  .prompt{
+    position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);z-index:6;
+    text-align:center;pointer-events:none;width:min(92vw,560px);
+  }
+  .prompt .big{
+    display:inline-block;background:rgba(38,50,56,.88);color:#fff;
+    font-weight:900;letter-spacing:3px;font-size:clamp(18px,4vw,30px);
+    padding:14px 26px;border-radius:14px;box-shadow:0 6px 0 rgba(0,0,0,.35);
+    animation:pulse 1.1s ease-in-out infinite;
+  }
+  .prompt .big .key{
+    background:#fff;color:var(--ink);border-radius:7px;padding:2px 10px;margin:0 2px;
+    box-shadow:0 3px 0 #9db3ba;font-size:.82em;white-space:nowrap;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .prompt.hidden{display:none}
+
+  /* game over / pause cards */
+  .card{
+    position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);z-index:7;
+    background:var(--paper);border:3px solid var(--ink);border-radius:18px;
+    box-shadow:0 8px 0 rgba(38,50,56,.85),0 24px 60px rgba(0,0,0,.35);
+    padding:26px 34px 22px;text-align:center;min-width:min(88vw,340px);
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+  }
+  .card.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .card h1{margin:0 0 4px;font-size:34px;font-weight:900;letter-spacing:4px}
+  .card h1 .red{color:#e23b3b}
+  .card .sub{font-size:12px;font-weight:700;letter-spacing:3px;opacity:.6;margin-bottom:14px}
+  .card .stats{display:flex;gap:10px;justify-content:center;margin-bottom:18px}
+  .card .stat{background:#fff;border:2px solid rgba(38,50,56,.25);border-radius:12px;padding:8px 16px;min-width:104px}
+  .card .stat .k{font-size:10px;font-weight:800;letter-spacing:2px;opacity:.55}
+  .card .stat .v{font-family:"Courier New",monospace;font-weight:700;font-size:24px;letter-spacing:2px}
+  .card .newbest{color:var(--accent);font-weight:900;letter-spacing:2px;font-size:13px;height:16px;margin:-8px 0 8px}
+  .btn{
+    cursor:pointer;border:2px solid var(--ink);border-radius:12px;
+    background:var(--accent);color:#fff;font-family:inherit;font-weight:900;
+    letter-spacing:2px;font-size:16px;padding:12px 26px;
+    box-shadow:0 5px 0 rgba(38,50,56,.9);
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(38,50,56,.9)}
+  .btn.green{background:var(--accent2)}
+  .card .hintline{margin-top:12px;font-size:11px;font-weight:700;letter-spacing:1px;opacity:.55}
+
+  /* desktop controls hint */
+  #controlsHint{
+    position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;
+    pointer-events:none;background:rgba(255,255,255,.66);border:1.5px solid rgba(38,50,56,.35);
+    border-radius:999px;padding:6px 16px;font-size:11px;font-weight:800;letter-spacing:1.5px;
+    white-space:nowrap;
+  }
+  #controlsHint .k{background:#fff;border:1.5px solid rgba(38,50,56,.5);border-radius:5px;padding:0 6px;box-shadow:0 2px 0 rgba(38,50,56,.4)}
+
+  /* touch controls */
+  #touchBtns{
+    position:fixed;left:0;right:0;bottom:0;z-index:8;display:none;
+    justify-content:space-between;padding:0 18px calc(18px + env(safe-area-inset-bottom));
+    pointer-events:none;
+  }
+  .touchbtn{
+    pointer-events:auto;width:84px;height:84px;border-radius:50%;
+    border:3px solid rgba(255,255,255,.9);background:rgba(38,50,56,.55);color:#fff;
+    font-family:inherit;font-weight:900;font-size:13px;letter-spacing:1px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    box-shadow:0 5px 0 rgba(0,0,0,.3);touch-action:none;
+  }
+  .touchbtn .arrow{font-size:26px;line-height:1}
+  .touchbtn.active{background:var(--accent);transform:translateY(3px)}
+  @media (pointer:coarse){
+    #touchBtns{display:flex}
+    #controlsHint{display:none}
+    .scorecard{min-width:0;font-size:14px}
+    .logo .t1{font-size:17px}
+  }
+  @media (max-width:560px){
+    .logo .t2{display:none}
+    .logo{padding:6px 10px 7px}
+    .scorecard{min-width:0;font-size:13px;padding:6px 10px}
+    .iconbtn{width:36px;height:36px;font-size:15px}
+    .hud{padding:10px}
+  }
+  .prompt .touchText{display:none}
+  @media (pointer:coarse){ .prompt .touchText{display:inline} .prompt .deskText{display:none} }
+  #rotateHint{
+    position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:6;display:none;
+    pointer-events:none;background:rgba(38,50,56,.75);color:#fff;border-radius:999px;
+    padding:6px 14px;font-size:11px;font-weight:800;letter-spacing:1.5px;white-space:nowrap;
+  }
+  @media (pointer:coarse) and (orientation:portrait){ #rotateHint{display:block} }
+</style>
 </head>
 <body>
-<canvas id="game" width="960" height="540" aria-label="Dino Dash 3D game canvas. Press space to jump, arrow down to duck."></canvas>
 
-<div class="hud" aria-hidden="true">
-  <div class="brand">🦕 Dino Dash 3D<small>a bored-on-a-plane edition · works offline</small></div>
-  <div class="scorebox">
-    <div class="label">SCORE</div>
-    <div id="score">00000</div>
-    <div id="hi">HI 00000</div>
+<canvas id="game" aria-label="Dino 3D Runner game"></canvas>
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<div class="hud">
+  <div class="logo">
+    <div class="t1">DINO <b>3D</b></div>
+    <div class="t2">ENDLESS RUNNER</div>
+  </div>
+  <div class="right">
+    <div class="scorecard" id="scorecard">
+      <span class="hi">HI <span id="hiScore">00000</span></span><span id="score">00000</span>
+    </div>
+    <button class="iconbtn" id="soundBtn" aria-label="Toggle sound" title="Sound (M)">♪</button>
+    <button class="iconbtn" id="pauseBtn" aria-label="Pause" title="Pause (P)">❚❚</button>
   </div>
 </div>
 
-<div id="pausedTag">❚❚ PAUSED — press P to resume</div>
+<div class="prompt" id="startHint">
+  <span class="big"><span class="deskText">PRESS <span class="key">SPACE</span> TO RUN!</span><span class="touchText">TAP TO RUN!</span></span>
+</div>
+<div id="rotateHint">↻ ROTATE FOR A WIDER VIEW</div>
 
-<div id="panel" role="dialog" aria-labelledby="panelTitle">
-  <div class="emoji" id="panelEmoji">🦕</div>
-  <h1 id="panelTitle">Dino Dash 3D</h1>
-  <p id="panelText">A tiny T. rex, a very long desert, and far too many cacti.<br>
-     Jump the cacti, duck under the pterodactyls!</p>
-  <div class="best" id="panelBest"></div>
-  <button id="actionBtn" type="button">▶&ensp;Start running</button>
+<div class="card" id="gameOverCard" role="dialog" aria-label="Game over">
+  <h1>GAME <span class="red">OVER</span></h1>
+  <div class="sub">THE CACTUS WINS THIS TIME</div>
+  <div class="newbest" id="newBest"></div>
+  <div class="stats">
+    <div class="stat"><div class="k">SCORE</div><div class="v" id="finalScore">00000</div></div>
+    <div class="stat"><div class="k">BEST</div><div class="v" id="bestScore">00000</div></div>
+  </div>
+  <button class="btn" id="restartBtn">↻ RUN AGAIN</button>
+  <div class="hintline">or press <span style="opacity:1">SPACE</span></div>
 </div>
 
-<div class="hint"><b>Space</b> / <b>↑</b> jump &nbsp;·&nbsp; <b>↓</b> duck &nbsp;·&nbsp; <b>P</b> pause &nbsp;·&nbsp; <b>M</b> sound &nbsp;·&nbsp; <b>R</b> restart</div>
+<div class="card" id="pauseCard" role="dialog" aria-label="Paused">
+  <h1>PAUSED</h1>
+  <div class="sub">CATCH YOUR BREATH</div>
+  <button class="btn green" id="resumeBtn">▶ KEEP RUNNING</button>
+  <div class="hintline">or press <span style="opacity:1">P</span></div>
+</div>
 
-<div class="touch" id="touchDuck"><button type="button" id="duckBtn" aria-label="Duck">⬇</button><span>DUCK</span></div>
-<div class="touch" id="touchJump"><button type="button" id="jumpBtn" aria-label="Jump">⬆</button><span>JUMP</span></div>
+<div id="controlsHint">
+  <span class="k">SPACE</span> / <span class="k">↑</span> JUMP &nbsp;·&nbsp;
+  <span class="k">↓</span> DUCK &nbsp;·&nbsp;
+  <span class="k">P</span> PAUSE &nbsp;·&nbsp;
+  <span class="k">M</span> SOUND
+</div>
+
+<div id="touchBtns">
+  <button class="touchbtn" id="duckBtn" aria-label="Duck"><span class="arrow">▼</span>DUCK</button>
+  <button class="touchbtn" id="jumpBtn" aria-label="Jump"><span class="arrow">▲</span>JUMP</button>
+</div>
 
 <script type="module">
 import * as THREE from "three";
 
 /* ============================================================
-   Dino Dash 3D — a self-contained Chrome-dino-style runner.
-   Everything is procedural: no external assets, works offline.
+   DINO 3D — a little endless-runner built with three.js
+   Space / ↑ jump · ↓ duck (fast-fall in air) · P pause · M mute
    ============================================================ */
 
 const canvas = document.getElementById("game");
 const scoreEl = document.getElementById("score");
-const hiEl = document.getElementById("hi");
-const panel = document.getElementById("panel");
-const panelEmoji = document.getElementById("panelEmoji");
-const panelTitle = document.getElementById("panelTitle");
-const panelText = document.getElementById("panelText");
-const panelBest = document.getElementById("panelBest");
-const actionBtn = document.getElementById("actionBtn");
-const pausedTag = document.getElementById("pausedTag");
+const hiScoreEl = document.getElementById("hiScore");
+const scorecardEl = document.getElementById("scorecard");
+const startHintEl = document.getElementById("startHint");
+const gameOverCard = document.getElementById("gameOverCard");
+const pauseCard = document.getElementById("pauseCard");
+const finalScoreEl = document.getElementById("finalScore");
+const bestScoreEl = document.getElementById("bestScore");
+const newBestEl = document.getElementById("newBest");
+const flashEl = document.getElementById("flash");
 
-/* ---------- renderer / scene / camera ---------- */
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (err) {
+  startHintEl.innerHTML = '<span class="big">SORRY — WEBGL IS NOT AVAILABLE IN THIS BROWSER</span>';
+  startHintEl.style.animation = "none";
+  throw err;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf7cf9a);
-scene.fog = new THREE.Fog(0xf2c184, 20, 42);
+scene.background = new THREE.Color(0x8ec9e8);
+scene.fog = new THREE.Fog(0x8ec9e8, 26, 62);
 
-const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 120);
-
-function fitCamera() {
-  const w = window.innerWidth, h = window.innerHeight;
-  renderer.setSize(w, h, false);
-  const aspect = w / h;
-  camera.aspect = aspect;
-  // Pull back on narrow screens so the playfield stays readable.
-  const dist = aspect >= 1.6 ? 9.5 : aspect >= 1.15 ? 12 : 15.5;
-  camera.position.set(0.6, 3.4, dist);
-  camera.lookAt(-0.6, 1.25, 0);
-  camera.updateProjectionMatrix();
-}
-window.addEventListener("resize", fitCamera);
-fitCamera();
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 140);
+const CAM_BASE = new THREE.Vector3(-1.6, 2.7, 9.4);
+const CAM_LOOK = new THREE.Vector3(1.5, 1.0, 0);
+let camDist = 9.4;
+let baseFov = 60;
 
 /* ---------- lights ---------- */
-scene.add(new THREE.HemisphereLight(0xffe6bf, 0x9a6a3f, 0.95));
-const sun = new THREE.DirectionalLight(0xffdfae, 2.1);
-sun.position.set(6, 10, 7);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -12; sun.shadow.camera.right = 14;
-sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -4;
-sun.shadow.camera.near = 1; sun.shadow.camera.far = 35;
-sun.shadow.bias = -0.0004;
-scene.add(sun);
-scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+const hemi = new THREE.HemisphereLight(0xcfe8ff, 0xe8d3a0, 0.95);
+scene.add(hemi);
+const sunLight = new THREE.DirectionalLight(0xfff2d8, 1.9);
+sunLight.position.set(7, 13, 7);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.left = -22; sunLight.shadow.camera.right = 22;
+sunLight.shadow.camera.top = 18; sunLight.shadow.camera.bottom = -10;
+sunLight.shadow.camera.near = 1; sunLight.shadow.camera.far = 45;
+sunLight.shadow.bias = -0.0004;
+sunLight.shadow.camera.updateProjectionMatrix();
+scene.add(sunLight);
+scene.add(sunLight.target);
 
-/* ---------- helpers / shared assets ---------- */
+/* ---------- helpers ---------- */
 const std = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0, ...opts });
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-function mesh(geo, mat, x = 0, y = 0, z = 0) {
-  const m = new THREE.Mesh(geo, mat);
+
+function box(w, h, d, color, x = 0, y = 0, z = 0, parent = null, opts = {}) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std(color, opts.mat || {}));
   m.position.set(x, y, z);
-  m.castShadow = true; m.receiveShadow = true;
+  m.castShadow = opts.cast !== false;
+  m.receiveShadow = !!opts.receive;
+  if (opts.rx) m.rotation.x = opts.rx;
+  if (opts.ry) m.rotation.y = opts.ry;
+  if (opts.rz) m.rotation.z = opts.rz;
+  if (parent) parent.add(m);
   return m;
 }
-const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
 
-/* ground texture drawn procedurally (sand + speckles + track dashes) */
-function makeGroundTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d");
-  g.fillStyle = "#e8b478"; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 900; i++) {
-    g.fillStyle = Math.random() < 0.5 ? "rgba(160,105,55,.35)" : "rgba(255,225,170,.5)";
-    g.fillRect(Math.random() * 256, Math.random() * 256, rand(1, 3), rand(1, 3));
-  }
-  // dashes along the running line (v near the dino lane)
-  g.fillStyle = "rgba(120,72,30,.55)";
-  g.fillRect(0, 150, 70, 7); g.fillRect(128, 150, 70, 7);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(14, 1.6);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-const groundTex = makeGroundTexture();
-const ground = new THREE.Mesh(
-  box(70, 0.6, 8),
-  new THREE.MeshStandardMaterial({ map: groundTex, roughness: 1 })
+/* ---------- sky dressing: sun/moon ball + stars ---------- */
+const sunBall = new THREE.Mesh(
+  new THREE.SphereGeometry(1.6, 24, 16),
+  new THREE.MeshBasicMaterial({ color: 0xffdf7e, fog: false })
 );
-ground.position.set(4, -0.3, 0.6);
+sunBall.position.set(19, 10.5, -26);
+scene.add(sunBall);
+const sunHalo = new THREE.Mesh(
+  new THREE.SphereGeometry(2.5, 24, 16),
+  new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.35, fog: false })
+);
+sunHalo.position.copy(sunBall.position);
+scene.add(sunHalo);
+
+const starGeo = new THREE.BufferGeometry();
+{
+  const pts = [];
+  for (let i = 0; i < 260; i++) pts.push(rand(-45, 45), rand(4, 26), rand(-34, -24));
+  starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+}
+const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, transparent: true, opacity: 0, fog: false });
+scene.add(new THREE.Points(starGeo, starMat));
+
+/* ---------- ground & track ---------- */
+const GROUND_LEN = 110;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND_LEN, 76), std(0xecd7a4, { roughness: 1 }));
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(6, 0, -12);
 ground.receiveShadow = true;
 scene.add(ground);
 
-/* sun disc + distant scenery */
-const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(1.6, 24, 16),
-  new THREE.MeshBasicMaterial({ color: 0xfff1c2, fog: false }));
-sunDisc.position.set(10, 7.5, -20);
-scene.add(sunDisc);
+const track = box(GROUND_LEN, 0.04, 3.8, 0xdcc08d, 6, 0.02, 0, scene, { cast: false, receive: true });
+// darker edge lines on the track
+box(GROUND_LEN, 0.05, 0.16, 0xb99c66, 6, 0.03, 1.82, scene, { cast: false, receive: true });
+box(GROUND_LEN, 0.05, 0.16, 0xb99c66, 6, 0.03, -1.82, scene, { cast: false, receive: true });
 
-const MAT = {
-  cloud: std(0xfff6e6, { roughness: 1, transparent: true, opacity: 0.95 }),
-  mountain: std(0xb08a6a, { flatShading: true }),
-  mesa: std(0xc97c4e, { flatShading: true }),
-  cactus: std(0x2e8b57, { roughness: 0.7 }),
-  cactusDark: std(0x22704a, { roughness: 0.7 }),
-  pteraBody: std(0xe4572e, { roughness: 0.7 }),
-  pteraWing: std(0xf2844a, { roughness: 0.8 }),
-  beak: std(0xffc53d, { roughness: 0.6 }),
-  grass: std(0x8a9a3b, { flatShading: true }),
-  rock: std(0xa08b74, { flatShading: true }),
-};
-
-function makeCloud() {
-  const g = new THREE.Group();
-  const n = 3 + Math.floor(Math.random() * 3);
-  for (let i = 0; i < n; i++) {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(rand(0.5, 1.1), 12, 10), MAT.cloud);
-    s.scale.y = 0.55;
-    s.position.set(i * rand(0.6, 0.9) - n * 0.35, rand(-0.1, 0.25), rand(-0.3, 0.3));
-    g.add(s);
+/* scrolling world dressing (dashes, pebbles, bushes, rocks, clouds, mountains) */
+const scrollers = []; // {obj, factor, minX, maxX}
+function addScroller(obj, factor, minX = -34, maxX = 34) {
+  scrollers.push({ obj, factor, minX, maxX });
+}
+// centre dashes along the track edges
+const dashGeo = new THREE.BoxGeometry(1.3, 0.05, 0.22);
+const dashMat = std(0xf6ead0, { roughness: 1 });
+for (let i = 0; i < 22; i++) {
+  for (const zz of [-1.45, 1.45]) {
+    const d = new THREE.Mesh(dashGeo, dashMat);
+    d.position.set(-30 + i * 3.1, 0.045, zz);
+    d.receiveShadow = true;
+    scene.add(d);
+    addScroller(d, 1);
   }
-  return g;
 }
-function makeMountain() {
-  const h = rand(2.5, 5);
-  const m = new THREE.Mesh(new THREE.ConeGeometry(rand(1.8, 3.2), h, 5), MAT.mountain);
-  m.position.y = h / 2 - 0.2;
-  return m;
+// pebbles on/around the track
+const pebbleGeo = new THREE.BoxGeometry(0.16, 0.1, 0.16);
+const pebbleMats = [std(0xc9b183), std(0xa98f63), std(0xbfb49a)];
+for (let i = 0; i < 46; i++) {
+  const p = new THREE.Mesh(pebbleGeo, pebbleMats[i % 3]);
+  p.position.set(rand(-32, 34), 0.05, rand(-4.5, 4.5));
+  p.rotation.y = rand(0, Math.PI);
+  const s = rand(0.6, 1.7); p.scale.set(s, s * rand(0.5, 0.9), s);
+  p.castShadow = true; p.receiveShadow = true;
+  scene.add(p);
+  addScroller(p, 1);
 }
-function makeMesa() {
-  const g = new THREE.Group();
-  const w = rand(2.4, 4.2), h = rand(1, 1.9);
-  g.add(mesh(box(w, h, 1.6), MAT.mesa, 0, h / 2 - 0.1, 0));
-  g.add(mesh(box(w * 0.7, h * 0.35, 1.3), MAT.mesa, rand(-0.3, 0.3), h + h * 0.15, 0));
-  g.traverse(o => { o.castShadow = false; });
-  return g;
-}
-function makeTuft() {
+// grass tufts / bushes
+function tuft(x, z, s, color) {
   const g = new THREE.Group();
   for (let i = 0; i < 3; i++) {
-    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.07, rand(0.3, 0.55), 5), MAT.grass);
-    blade.position.set(rand(-0.15, 0.15), 0.18, rand(-0.12, 0.12));
-    blade.rotation.z = rand(-0.35, 0.35);
-    g.add(blade);
+    const b = box(0.09, rand(0.3, 0.5) * s, 0.09, color, (i - 1) * 0.13 * s, 0.2 * s, 0, g, { rz: (i - 1) * 0.35 });
+    b.castShadow = false;
   }
+  g.position.set(x, 0, z);
+  scene.add(g);
+  addScroller(g, 1);
   return g;
 }
-function makePebble() {
-  const m = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.08, 0.22)), MAT.rock);
-  m.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
-  m.position.y = 0.06;
-  return m;
+for (let i = 0; i < 26; i++) tuft(rand(-32, 34), Math.random() < 0.5 ? rand(-4.2, -2.4) : rand(2.4, 4.4), rand(0.8, 1.4), i % 2 ? 0x7fae56 : 0x679c46);
+// background rocks
+for (let i = 0; i < 12; i++) {
+  const r = box(rand(0.5, 1.1), rand(0.3, 0.7), rand(0.5, 0.9), 0xb0a08a, rand(-32, 34), 0.2, rand(-5.5, -3.2), scene, { ry: rand(0, 3) });
+  addScroller(r, 1);
 }
-
-/* parallax layers: each item scrolls at factor*speed and wraps */
-const layers = [];
-function addLayer(items, zRange, factor, yRange) {
-  for (const item of items) {
-    item.position.x = rand(-16, 22);
-    item.position.z = rand(zRange[0], zRange[1]);
-    item.position.y += rand(yRange[0], yRange[1]);
-    scene.add(item);
-    layers.push({ item, factor, z: item.position.z });
+// clouds
+function makeCloud(x, y, z, s) {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.25, transparent: true, opacity: 0.95 });
+  const parts = [[0, 0, 0, 1], [-0.9, -0.08, 0, 0.7], [0.9, -0.1, 0, 0.75], [0.3, 0.22, 0, 0.65]];
+  for (const [px, py, pz, ps] of parts) {
+    const sph = new THREE.Mesh(new THREE.SphereGeometry(0.62 * ps, 14, 10), m);
+    sph.position.set(px, py, pz);
+    sph.scale.y = 0.55;
+    g.add(sph);
   }
+  g.position.set(x, y, z);
+  g.scale.setScalar(s);
+  scene.add(g);
+  addScroller(g, 0.12, -38, 38);
+  return g;
 }
-addLayer(Array.from({ length: 7 }, makeCloud), [-13, -9], 0.22, [3.2, 6.5]);
-addLayer(Array.from({ length: 8 }, makeMountain), [-16, -12], 0.12, [0, 0]);
-addLayer(Array.from({ length: 6 }, makeMesa), [-8.5, -6], 0.45, [0, 0]);
-addLayer(Array.from({ length: 10 }, makeTuft), [1.9, 3.2], 1, [0, 0]);
-addLayer(Array.from({ length: 8 }, makePebble), [-2.6, 3.1], 1, [0, 0]);
+for (let i = 0; i < 8; i++) makeCloud(rand(-36, 36), rand(4.2, 7.5), rand(-11, -6), rand(0.9, 1.8));
+// mountains (parallax, far away)
+const mountainMat = std(0x8b93ad, { flatShading: true, roughness: 1 });
+const snowMat = std(0xffffff, { flatShading: true });
+for (let i = 0; i < 7; i++) {
+  const h = rand(3.2, 6.2);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(rand(2.2, 3.6), h, 6), mountainMat);
+  cone.position.set(-36 + i * 11 + rand(-2, 2), h / 2 - 0.1, rand(-14, -10.5));
+  cone.rotation.y = rand(0, 3);
+  scene.add(cone);
+  addScroller(cone, 0.22, -42, 42);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(cone.geometry.parameters.radius * 0.34, h * 0.3, 6), snowMat);
+  cap.position.set(cone.position.x, h - h * 0.15 - 0.1, cone.position.z);
+  cap.rotation.y = cone.rotation.y;
+  scene.add(cap);
+  addScroller(cap, 0.22, -42, 42);
+}
 
-/* ---------- the dino ---------- */
-const dinoMat = std(0x6b7f6e, { roughness: 0.85 });
-const dinoDark = std(0x55695a, { roughness: 0.85 });
-const bellyMat = std(0xe9ddc0, { roughness: 0.95 });
+/* ============================================================
+   THE DINO — built from chunky boxes, facing +X
+   ============================================================ */
+const DINO_X = -3.2;
+const BODY = 0x8a9a8b, BODY_DARK = 0x6e7f6f, BELLY = 0xc7d2c0, SPIKE = 0x55665a;
 
-const dino = new THREE.Group();          // origin at feet, x = -3.1 lane
-const DINO_X = -3.1;
+const dino = new THREE.Group();
 dino.position.set(DINO_X, 0, 0);
 scene.add(dino);
 
-const bodyG = new THREE.Group();
+const bodyG = new THREE.Group();          // tilts/bobs as a whole
+bodyG.position.y = 0.95;
 dino.add(bodyG);
 
-const bodyMesh = mesh(box(1.9, 0.95, 0.85), dinoMat, 0, 1.38, 0);
-bodyG.add(bodyMesh);
-bodyG.add(mesh(box(1.5, 0.6, 0.88), bellyMat, 0.12, 1.18, 0)); // belly patch
-
-// tail: three tapering segments sweeping back and up
-const tailSegs = [];
-{
-  let px = -0.95, py = 1.5, rz = 0.35;
-  const sizes = [[0.75, 0.55, 0.55], [0.7, 0.38, 0.38], [0.65, 0.22, 0.22]];
-  for (const [w, h, d] of sizes) {
-    const seg = new THREE.Group();
-    seg.position.set(px, py, 0);
-    seg.rotation.z = rz;
-    seg.add(mesh(box(w, h, d), dinoMat, -w / 2, 0, 0));
-    bodyG.add(seg); tailSegs.push(seg);
-    px -= Math.cos(rz) * w * 0.9; py += Math.sin(rz) * w * 0.9; rz += 0.18;
-  }
-}
+// torso
+box(1.45, 0.82, 0.66, BODY, -0.05, 0, 0, bodyG);
+box(1.1, 0.5, 0.6, BELLY, 0.08, -0.22, 0.06, bodyG);              // lighter belly patch (camera side)
+box(0.7, 0.55, 0.68, BODY_DARK, -0.55, 0.05, 0, bodyG);           // haunch
 // back spikes
 for (let i = 0; i < 4; i++) {
-  const spike = mesh(new THREE.ConeGeometry(0.11, 0.32, 4), dinoDark, -0.7 + i * 0.45, 1.95 - Math.abs(i - 1.5) * 0.08, 0);
-  spike.rotation.z = -0.25;
-  bodyG.add(spike);
+  const s = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26 - i * 0.015, 5), std(SPIKE, { flatShading: true }));
+  s.position.set(0.45 - i * 0.32, 0.5, 0);
+  s.rotation.z = 0.35;
+  s.castShadow = true;
+  bodyG.add(s);
 }
-// tiny arm (near side)
-const armG = new THREE.Group();
-armG.position.set(0.78, 1.25, 0.45);
-armG.add(mesh(box(0.42, 0.16, 0.16), dinoDark, 0.18, -0.05, 0));
-bodyG.add(armG);
+// tail (segmented, sways)
+const tailG = new THREE.Group();
+tailG.position.set(-0.75, 0.12, 0);
+bodyG.add(tailG);
+box(0.55, 0.42, 0.46, BODY, -0.25, 0.02, 0, tailG, { rz: 0.12 });
+box(0.5, 0.28, 0.32, BODY_DARK, -0.68, 0.1, 0, tailG, { rz: 0.3 });
+box(0.42, 0.16, 0.2, BODY, -1.05, 0.22, 0, tailG, { rz: 0.45 });
 
-// head group
+// head
 const headG = new THREE.Group();
-headG.position.set(0.92, 1.92, 0);
+headG.position.set(0.72, 0.38, 0);
 bodyG.add(headG);
-headG.add(mesh(box(0.95, 0.68, 0.7), dinoMat, 0.35, 0.05, 0));           // skull
-headG.add(mesh(box(0.62, 0.4, 0.56), dinoMat, 0.95, -0.06, 0));          // snout
-headG.add(mesh(box(0.55, 0.14, 0.5), bellyMat, 0.88, -0.34, 0));         // jaw
-headG.add(mesh(new THREE.ConeGeometry(0.09, 0.22, 4), dinoDark, 0.25, 0.48, 0)); // brow spike
-const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10),
-  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }));
-eyeWhite.scale.set(1, 1, 0.45);
-eyeWhite.position.set(0.55, 0.18, 0.36);
-headG.add(eyeWhite);
-const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8),
-  new THREE.MeshStandardMaterial({ color: 0x1c1710, roughness: 0.3 }));
-pupil.scale.set(1, 1, 0.5);
-pupil.position.set(0.62, 0.18, 0.43);
-headG.add(pupil);
-for (const s of [-1, 1]) { // nostrils
-  const n = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), pupil.material);
-  n.position.set(1.18, 0.08, s * 0.16);
-  headG.add(n);
+box(0.72, 0.56, 0.56, BODY, 0.12, 0.02, 0, headG);                // skull
+box(0.5, 0.3, 0.46, BODY, 0.55, -0.08, 0, headG);                 // snout
+box(0.44, 0.12, 0.4, BELLY, 0.52, -0.28, 0, headG);               // jaw
+box(0.34, 0.05, 0.02, 0x2f3a30, 0.58, -0.16, 0.245, headG, { cast: false }); // mouth line (near side)
+box(0.34, 0.05, 0.02, 0x2f3a30, 0.58, -0.16, -0.245, headG, { cast: false });
+// teeth peeking under the snout
+for (let i = 0; i < 3; i++) box(0.07, 0.12, 0.06, 0xffffff, 0.42 + i * 0.16, -0.26, 0.23, headG, { cast: false });
+for (let i = 0; i < 3; i++) box(0.07, 0.12, 0.06, 0xffffff, 0.42 + i * 0.16, -0.26, -0.23, headG, { cast: false });
+// nostrils
+box(0.06, 0.06, 0.03, 0x2f3a30, 0.78, 0.02, 0.12, headG, { cast: false });
+box(0.06, 0.06, 0.03, 0x2f3a30, 0.78, 0.02, -0.12, headG, { cast: false });
+// brow ridge
+box(0.3, 0.1, 0.58, BODY_DARK, 0.28, 0.3, 0, headG);
+// eyes (both sides; near one is the star)
+function makeEye(zSide) {
+  const g = new THREE.Group();
+  const white = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), std(0xffffff, { roughness: 0.4 }));
+  white.scale.set(1, 1, 0.45);
+  g.add(white);
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), std(0x1c2420, { roughness: 0.3 }));
+  pupil.position.set(0.045, 0.01, zSide * 0.045);
+  pupil.scale.set(1, 1, 0.5);
+  g.add(pupil);
+  g.position.set(0.3, 0.14, zSide * 0.29);
+  headG.add(g);
+  return g;
 }
-// teeth (tiny white triangles under the snout)
-for (let i = 0; i < 3; i++) {
-  const t = mesh(new THREE.ConeGeometry(0.045, 0.13, 4),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }), 0.78 + i * 0.18, -0.3, 0.29);
-  t.rotation.x = Math.PI;
-  t.castShadow = false;
-  headG.add(t);
-}
+const eyeNear = makeEye(1), eyeFar = makeEye(-1);
+// tongue (only out when knocked out)
+const tongue = box(0.2, 0.05, 0.12, 0xf27d8c, 0.68, -0.36, 0, headG, { rz: -0.5 });
+tongue.visible = false;
 
-// legs: pivot at hip so they swing like pendulums
-function makeLeg(mat, z) {
-  const hip = new THREE.Group();
-  hip.position.set(-0.35, 1.02, z);
-  hip.add(mesh(box(0.36, 0.62, 0.32), mat, 0, -0.28, 0));                 // thigh
-  hip.add(mesh(box(0.58, 0.18, 0.34), mat, 0.13, -0.58, 0));              // foot
-  hip.add(mesh(box(0.14, 0.1, 0.3), bellyMat, 0.38, -0.6, 0));            // toes hint
-  bodyG.add(hip);
-  return hip;
+// tiny arms
+function makeArm(zSide, color) {
+  const g = new THREE.Group();
+  g.position.set(0.55, -0.18, zSide * 0.36);
+  box(0.3, 0.11, 0.11, color, 0.12, -0.08, 0, g, { rz: -0.5 });
+  bodyG.add(g);
+  return g;
 }
-const legNear = makeLeg(dinoMat, 0.27);
-const legFar = makeLeg(dinoDark, -0.27);
+const armNear = makeArm(1, BODY), armFar = makeArm(-1, BODY_DARK);
+
+// legs (pivot at hip, swing while running)
+function makeLeg(zSide, color) {
+  const g = new THREE.Group();
+  g.position.set(-0.28, -0.32, zSide * 0.2);
+  box(0.3, 0.52, 0.26, color, 0, -0.24, 0, g);                    // thigh/shin
+  box(0.42, 0.12, 0.24, color, 0.1, -0.5, 0, g);                  // foot
+  for (let i = 0; i < 3; i++) box(0.08, 0.07, 0.05, 0xe8e2cc, 0.28, -0.52, (i - 1) * 0.08, g, { cast: false }); // toes
+  bodyG.add(g);
+  return g;
+}
+const legNear = makeLeg(1, BODY), legFar = makeLeg(-1, BODY_DARK);
 
 /* ---------- obstacles ---------- */
-function cactusArm(h, side) {
-  const g = new THREE.Group();
-  const up = mesh(new THREE.CapsuleGeometry(0.13, h, 3, 8), MAT.cactusDark, side * 0.42, h * 0.28 + 0.3, 0);
-  const elbow = mesh(new THREE.CapsuleGeometry(0.12, 0.3, 3, 8), MAT.cactusDark, side * 0.28, h * 0.28, 0);
-  elbow.rotation.z = Math.PI / 2.4 * side;
-  g.add(up, elbow);
-  return g;
+const CACTUS = 0x3e9b4f, CACTUS_D = 0x2f7d3d, CACTUS_L = 0x57b568;
+function cactusColumn(parent, x, h, w, color) {
+  box(w, h, w, color, x, h / 2, 0, parent);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(w * 0.52, 10, 8), std(color));
+  cap.position.set(x, h, 0); cap.scale.y = 0.6; cap.castShadow = true;
+  parent.add(cap);
+  // ridges
+  box(0.05, h * 0.8, w + 0.02, CACTUS_D, x - w * 0.22, h * 0.45, 0, parent, { cast: false });
+  box(0.05, h * 0.8, w + 0.02, CACTUS_D, x + w * 0.22, h * 0.45, 0, parent, { cast: false });
 }
-function makeCactusColumn(hgt, r) {
-  const g = new THREE.Group();
-  const main = mesh(new THREE.CapsuleGeometry(r, hgt, 4, 10), MAT.cactus, 0, hgt / 2 + r * 0.7, 0);
-  g.add(main);
-  // light rib stripes
-  for (let i = -1; i <= 1; i++) {
-    const rib = mesh(new THREE.CapsuleGeometry(0.045, hgt * 0.85, 2, 6),
-      std(0x5cb87f, { roughness: 0.7 }), i * r * 0.55, hgt / 2 + r * 0.7, r * 0.82);
-    rib.castShadow = false;
-    g.add(rib);
-  }
-  return g;
+function cactusArm(parent, x, y, dir, color) {
+  box(0.34, 0.16, 0.2, color, x + dir * 0.25, y, 0, parent);
+  box(0.18, 0.42, 0.2, color, x + dir * 0.42, y + 0.2, 0, parent);
 }
-function makeCactus(kind) {
+function makeCactus(type) {
   const g = new THREE.Group();
-  if (kind === "small") {
-    const c = makeCactusColumn(0.55, 0.24); g.add(c);
-    c.add(cactusArm(0.4, 1));
-    return { group: g, w: 0.85, h: 1.1 };
+  let w, h;
+  if (type === 0) {            // small single
+    h = 0.95; w = 0.62;
+    cactusColumn(g, 0, h, 0.5, CACTUS);
+    cactusArm(g, 0, 0.55, 1, CACTUS_L);
+  } else if (type === 1) {     // tall
+    h = 1.45; w = 0.85;
+    cactusColumn(g, 0, h, 0.56, CACTUS);
+    cactusArm(g, 0, 0.8, 1, CACTUS_L);
+    cactusArm(g, 0, 0.55, -1, CACTUS);
+  } else if (type === 2) {     // twin
+    h = 1.12; w = 1.25;
+    cactusColumn(g, -0.36, h, 0.46, CACTUS);
+    cactusColumn(g, 0.38, 0.82, 0.44, CACTUS_L);
+  } else {                     // triple cluster
+    h = 1.28; w = 1.7;
+    cactusColumn(g, -0.58, 0.78, 0.42, CACTUS_L);
+    cactusColumn(g, 0, h, 0.5, CACTUS);
+    cactusColumn(g, 0.58, 0.92, 0.42, CACTUS_D);
+    cactusArm(g, 0, 0.7, 1, CACTUS_L);
   }
-  if (kind === "large") {
-    const c = makeCactusColumn(0.95, 0.3); g.add(c);
-    c.add(cactusArm(0.55, 1)); c.add(cactusArm(0.45, -1));
-    return { group: g, w: 1.05, h: 1.6 };
-  }
-  // cluster of three
-  const xs = [-0.55, 0, 0.6], hs = [0.7, 1.0, 0.55];
-  xs.forEach((x, i) => {
-    const c = makeCactusColumn(hs[i], 0.25);
-    c.position.x = x;
-    if (i === 0) c.add(cactusArm(0.35, -1));
-    if (i === 2) c.add(cactusArm(0.35, 1));
-    g.add(c);
-  });
-  return { group: g, w: 1.9, h: 1.5 };
+  return { group: g, w, h };
 }
 
-function makePtera() {
-  const g = new THREE.Group(); // faces -x (flies toward the dino)
-  const body = mesh(new THREE.CapsuleGeometry(0.24, 0.55, 4, 10), MAT.pteraBody, 0, 0, 0);
-  body.rotation.z = Math.PI / 2;
+function makePtero() {
+  const g = new THREE.Group();
+  const COL = 0xb08968, DARK = 0x8a6748, WING = 0xd9a066;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.26, 1.05, 8), std(COL, { flatShading: true }));
+  body.rotation.z = Math.PI / 2 - 0.12;
+  body.castShadow = true;
   g.add(body);
-  const bellyP = mesh(new THREE.CapsuleGeometry(0.17, 0.4, 3, 8), std(0xffd9a8, { roughness: 0.9 }), -0.05, -0.12, 0);
-  bellyP.rotation.z = Math.PI / 2;
-  g.add(bellyP);
+  box(0.4, 0.1, 0.1, DARK, -0.62, 0.02, 0, g, { rz: 0.25 });      // tail fan
   // head + beak
-  const head = mesh(box(0.42, 0.36, 0.36), MAT.pteraBody, -0.55, 0.12, 0);
+  const head = new THREE.Group();
+  head.position.set(0.55, 0.14, 0);
   g.add(head);
-  const beak = mesh(new THREE.ConeGeometry(0.13, 0.55, 8), MAT.beak, -0.95, 0.05, 0);
-  beak.rotation.z = Math.PI / 2;
-  g.add(beak);
-  const crest = mesh(new THREE.ConeGeometry(0.09, 0.4, 6), MAT.pteraBody, -0.4, 0.38, 0);
-  crest.rotation.z = 0.9;
-  g.add(crest);
-  for (const s of [-1, 1]) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), pupil.material);
-    e.position.set(-0.62, 0.2, s * 0.19);
-    g.add(e);
+  box(0.34, 0.26, 0.24, COL, 0, 0, 0, head);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.55, 6), std(0xd97b2f, { flatShading: true }));
+  beak.rotation.z = -Math.PI / 2;
+  beak.position.set(0.42, -0.02, 0);
+  beak.castShadow = true;
+  head.add(beak);
+  const crest = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.34, 5), std(0xe05d8f, { flatShading: true }));
+  crest.position.set(-0.1, 0.22, 0);
+  crest.rotation.z = 0.7;
+  crest.castShadow = true;
+  head.add(crest);
+  box(0.07, 0.07, 0.03, 0x1c2420, 0.1, 0.04, 0.13, head, { cast: false });
+  box(0.07, 0.07, 0.03, 0x1c2420, 0.1, 0.04, -0.13, head, { cast: false });
+  // wings (pivot at shoulder so they flap)
+  function makeWing(zSide) {
+    const wg = new THREE.Group();
+    wg.position.set(0.05, 0.14, zSide * 0.14);
+    const wm = box(0.62, 0.05, 1.15, WING, -0.08, 0, zSide * 0.58, wg);
+    wm.material = std(WING, { flatShading: true });
+    box(0.3, 0.05, 0.5, DARK, -0.2, 0, zSide * 1.05, wg);
+    g.add(wg);
+    return wg;
   }
-  // tail fan
-  const tail = mesh(box(0.4, 0.08, 0.4), MAT.pteraWing, 0.55, 0.05, 0);
-  tail.rotation.z = 0.35;
-  g.add(tail);
-  // wings pivot at shoulders, extend sideways (±z), flap around x-axis
-  function wing(side) {
-    const pivot = new THREE.Group();
-    pivot.position.set(0.05, 0.18, side * 0.18);
-    const w = mesh(box(0.85, 0.06, 1.15), MAT.pteraWing, -0.1, 0, side * 0.58);
-    const tip = mesh(box(0.6, 0.05, 0.7), MAT.pteraWing, -0.28, 0, side * 1.35);
-    tip.rotation.y = side * 0.35;
-    pivot.add(w, tip);
-    g.add(pivot);
-    return pivot;
-  }
-  const wingNear = wing(1), wingFar = wing(-1);
-  return { group: g, w: 1.5, h: 0.85, wingNear, wingFar };
+  const wingNear = makeWing(1), wingFar = makeWing(-1);
+  // dangly feet
+  box(0.06, 0.22, 0.05, DARK, -0.1, -0.28, 0.08, g, { rz: 0.3 });
+  box(0.06, 0.22, 0.05, DARK, -0.1, -0.28, -0.08, g, { rz: 0.3 });
+  return { group: g, wingNear, wingFar, w: 1.6, h: 0.55 };
 }
 
-/* ---------- dust particles ---------- */
-const dustPool = [];
-{
-  const geo = new THREE.SphereGeometry(0.11, 8, 6);
-  for (let i = 0; i < 42; i++) {
-    const mat = new THREE.MeshStandardMaterial({ color: 0xe8cf9f, transparent: true, opacity: 0, roughness: 1 });
-    const m = new THREE.Mesh(geo, mat);
-    m.visible = false;
-    scene.add(m);
-    dustPool.push({ m, mat, life: 0, maxLife: 1, vx: 0, vy: 0 });
+/* ---------- particles (dust puffs & crash stars) ---------- */
+const particles = [];
+const particleGeo = new THREE.BoxGeometry(1, 1, 1);
+for (let i = 0; i < 70; i++) {
+  const m = new THREE.Mesh(particleGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
+  m.visible = false;
+  scene.add(m);
+  particles.push({ mesh: m, vel: new THREE.Vector3(), life: 0, maxLife: 1, size: 0.1, grav: 0, spin: 0 });
+}
+function spawnParticle(pos, vel, life, size, color, grav = 0, spin = 0) {
+  const p = particles.find(q => q.life <= 0);
+  if (!p) return;
+  p.mesh.visible = true;
+  p.mesh.position.copy(pos);
+  p.mesh.material.color.setHex(color);
+  p.mesh.material.opacity = 1;
+  p.vel.copy(vel);
+  p.life = life; p.maxLife = life; p.size = size; p.grav = grav; p.spin = spin;
+  p.mesh.scale.setScalar(size);
+  p.mesh.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+}
+function updateParticles(dt) {
+  for (const p of particles) {
+    if (p.life <= 0) continue;
+    p.life -= dt;
+    if (p.life <= 0) { p.mesh.visible = false; continue; }
+    p.vel.y += p.grav * dt;
+    p.mesh.position.addScaledVector(p.vel, dt);
+    if (p.mesh.position.y < 0.05 && p.vel.y < 0) { p.mesh.position.y = 0.05; p.vel.y *= -0.3; }
+    p.mesh.rotation.x += p.spin * dt; p.mesh.rotation.y += p.spin * 0.7 * dt;
+    const t = p.life / p.maxLife;
+    p.mesh.scale.setScalar(p.size * (0.4 + 0.6 * t));
+    p.mesh.material.opacity = t;
   }
 }
-function puff(x, y, z, spread, count = 1, up = 1.2) {
-  let spawned = 0;
-  for (const p of dustPool) {
-    if (p.life > 0) continue;
-    p.life = p.maxLife = rand(0.35, 0.7);
-    p.m.visible = true;
-    p.m.position.set(x + rand(-spread, spread), y + rand(0, 0.12), z + rand(-spread, spread));
-    p.m.scale.setScalar(rand(0.6, 1.5));
-    p.vx = rand(-1.6, -0.4); p.vy = rand(0.4, up);
-    p.mat.opacity = 0.75;
-    if (++spawned >= count) break;
+function dustPuff(x, y, z, n = 3, spread = 0.6) {
+  for (let i = 0; i < n; i++) {
+    spawnParticle(
+      new THREE.Vector3(x + rand(-0.15, 0.15), y + rand(0, 0.12), z + rand(-0.2, 0.2)),
+      new THREE.Vector3(rand(-1.4, 0.4), rand(0.5, 1.6), rand(-0.7, 0.7)),
+      rand(0.35, 0.7), rand(0.09, 0.2), 0xe8d5a8, -1.2, rand(-2, 2)
+    );
+    void spread;
   }
 }
 
 /* ---------- sound (tiny synthesized bleeps, no assets) ---------- */
 let audioCtx = null, muted = false;
-try { muted = localStorage.getItem("dino3d-muted") === "1"; } catch (e) { /* private mode */ }
 function ensureAudio() {
   if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) audioCtx = new AC();
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
   }
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
 }
-function tone(f0, f1, dur, type = "square", vol = 0.08, when = 0) {
+function tone(f0, f1, dur, type = "square", vol = 0.12, delay = 0) {
   if (!audioCtx || muted) return;
-  const t = audioCtx.currentTime + when;
-  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(f0, t);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+  const t = audioCtx.currentTime + delay;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
   g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(g).connect(audioCtx.destination);
-  osc.start(t); osc.stop(t + dur + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function noiseBurst(dur = 0.25, vol = 0.2, freq = 800) {
+  if (!audioCtx || muted) return;
+  const t = audioCtx.currentTime;
+  const len = Math.floor(audioCtx.sampleRate * dur);
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const f = audioCtx.createBiquadFilter(); f.type = "lowpass";
+  f.frequency.setValueAtTime(freq, t);
+  f.frequency.exponentialRampToValueAtTime(80, t + dur);
+  const g = audioCtx.createGain(); g.gain.value = vol;
+  src.connect(f).connect(g).connect(audioCtx.destination);
+  src.start(t);
 }
 const sfx = {
-  jump() { tone(320, 760, 0.16, "square", 0.06); },
-  land() { tone(180, 90, 0.09, "square", 0.05); },
-  duck() { tone(420, 180, 0.1, "square", 0.04); },
-  milestone() { tone(880, 880, 0.09, "square", 0.06); tone(1318, 1318, 0.14, "square", 0.06, 0.1); },
-  crash() { tone(280, 40, 0.45, "sawtooth", 0.12); tone(120, 30, 0.5, "triangle", 0.14, 0.03); },
+  jump() { tone(280, 640, 0.14, "square", 0.10); },
+  land() { noiseBurst(0.08, 0.10, 500); },
+  duck() { tone(420, 140, 0.12, "sawtooth", 0.05); },
+  milestone() { tone(880, 880, 0.09, "square", 0.09); tone(1318, 1318, 0.14, "square", 0.09, 0.09); },
+  crash() { noiseBurst(0.35, 0.28, 1400); tone(220, 38, 0.4, "sawtooth", 0.16); },
+  start() { tone(523, 523, 0.08, "square", 0.09); tone(784, 784, 0.12, "square", 0.09, 0.08); },
 };
 
-/* ---------- game state ---------- */
-const BEST_KEY = "dino3d-best";
-let best = 0;
-try { best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0; } catch (e) { /* ignore */ }
+/* ---------- day / night cycle ---------- */
+const SKY_STOPS = [
+  { p: 0.00, sky: new THREE.Color(0x93cdf0), dir: 1.85, hemi: 0.95, night: 0 },   // morning
+  { p: 0.30, sky: new THREE.Color(0x74b7e6), dir: 2.05, hemi: 1.05, night: 0 },   // noon
+  { p: 0.48, sky: new THREE.Color(0xf2a05c), dir: 1.45, hemi: 0.75, night: 0.25 },// sunset
+  { p: 0.60, sky: new THREE.Color(0x1b2e4a), dir: 0.95, hemi: 0.62, night: 1 },   // night
+  { p: 0.85, sky: new THREE.Color(0x24395c), dir: 1.0, hemi: 0.66, night: 1 },    // late night
+  { p: 1.00, sky: new THREE.Color(0x93cdf0), dir: 1.85, hemi: 0.95, night: 0 },   // back to morning
+];
+const _c1 = new THREE.Color();
+const SUN_DAY = new THREE.Color(0xffdf7e), SUN_MOON = new THREE.Color(0xf4f1de), SUN_SET = new THREE.Color(0xff9a4d);
+const SUNLIGHT_DAY = new THREE.Color(0xfff2d8), SUNLIGHT_NIGHT = new THREE.Color(0xbfd4ff);
+function updateSky(phase) {
+  let a = SKY_STOPS[0], b = SKY_STOPS[SKY_STOPS.length - 1];
+  for (let i = 0; i < SKY_STOPS.length - 1; i++) {
+    if (phase >= SKY_STOPS[i].p && phase <= SKY_STOPS[i + 1].p) { a = SKY_STOPS[i]; b = SKY_STOPS[i + 1]; break; }
+  }
+  const t = b.p > a.p ? (phase - a.p) / (b.p - a.p) : 0;
+  scene.background.copy(a.sky).lerp(b.sky, t);
+  scene.fog.color.copy(scene.background);
+  sunLight.intensity = lerp(a.dir, b.dir, t);
+  hemi.intensity = lerp(a.hemi, b.hemi, t);
+  const night = lerp(a.night, b.night, t);
+  starMat.opacity = night * 0.95;
+  // the celestial ball warms at sunset and turns pale-moon at night
+  _c1.copy(SUN_DAY).lerp(SUN_MOON, night);
+  if (night > 0.1 && night < 0.6) _c1.lerp(SUN_SET, 0.55);
+  sunBall.material.color.copy(_c1);
+  sunHalo.material.color.copy(_c1);
+  sunHalo.material.opacity = 0.32 - night * 0.18;
+  sunLight.color.copy(SUNLIGHT_DAY).lerp(SUNLIGHT_NIGHT, night);
+}
 
-let state = "ready";           // ready | playing | paused | gameover
-let speed = 0;                 // world units / s
-const SPEED0 = 7.5, SPEED_MAX = 17, ACCEL = 0.055;
-let distance = 0, score = 0, lastMilestone = 0;
-let dinoY = 0, vy = 0, grounded = true;
-let duckHeld = false, duckBlend = 0;
-let runPhase = 0, time = 0, dustTimer = 0, blinkTimer = 2;
-let jumpCutDone = false;
-let crashTimer = 0, crashSpin = 0;
-let nextGap = 13, sinceSpawn = 0;
+/* ============================================================
+   GAME STATE
+   ============================================================ */
+const GRAV = -32, JUMP_V = 12.2;
+let state = "ready";           // ready | running | dying | over
+let paused = false;
+let vy = 0, dinoY = 0, grounded = true;
+let duckHeld = false;
+let duckAir = false;            // fast-fall only when duck is newly pressed mid-air
+const duckSources = new Set();  // keyboard / touch button may hold duck independently
+let newBestFlag = false, bestAtRunStart = 0;
+let speed = 0, elapsed = 0, score = 0, best = 0, lastMilestone = 0;
+let runPhase = 0, blinkTimer = 2.5, blinking = 0;
+let sinceSpawn = 0, nextGap = 20, dustTimer = 0;
+let flapT = 0, dieT = 0, shakeT = 0, deathY0 = 0;
+let scoredFlash = false;
 const obstacles = [];
 
+try { best = parseInt(localStorage.getItem("dino3d_best") || "0", 10) || 0; } catch (e) { best = 0; }
+function saveBest() { try { localStorage.setItem("dino3d_best", String(best)); } catch (e) {} }
 function pad(n) { return String(Math.floor(n)).padStart(5, "0"); }
-function refreshScore() {
-  scoreEl.textContent = pad(score);
-  hiEl.textContent = "HI " + pad(Math.max(best, score));
+let _shownScore = -1, _shownBest = -1;
+function refreshScoreUI() {
+  const s = Math.floor(score), b = Math.floor(best);
+  if (s !== _shownScore) { scoreEl.textContent = pad(s); _shownScore = s; }
+  if (b !== _shownBest) { hiScoreEl.textContent = pad(b); _shownBest = b; }
 }
-refreshScore();
+refreshScoreUI();
 
-function setPanel(mode) {
-  if (mode === "hidden") { panel.classList.add("hidden"); return; }
-  panel.classList.remove("hidden");
-  if (mode === "ready") {
-    panelEmoji.textContent = "🦕";
-    panelTitle.textContent = "Dino Dash 3D";
-    panelText.innerHTML = "A tiny T. rex, a very long desert, and far too many cacti.<br>Jump the cacti, duck under the pterodactyls!";
-    panelBest.textContent = best > 0 ? "★ BEST  " + pad(best) : "";
-    actionBtn.innerHTML = "▶&ensp;Start running";
-  } else {
-    panelEmoji.textContent = "💥";
-    panelTitle.textContent = "Ouch! Game over";
-    panelText.innerHTML = `You ran <b>${Math.floor(score)} m</b> before the desert won.<br>The dino believes in you. The cacti do not.`;
-    panelBest.textContent = "★ BEST  " + pad(best) + (score >= best && score > 0 ? "  — new record! 🎉" : "");
-    actionBtn.innerHTML = "↻&ensp;Run again";
-  }
+function dinoHitbox() {
+  const ducking = duckHeld && grounded && state === "running";
+  return { w: ducking ? 1.6 : 1.1, h: ducking ? 0.92 : 1.62, bottom: dinoY };
 }
-setPanel("ready");
+function disposeGroup(group) {
+  group.traverse((m) => {
+    if (m.isMesh) {
+      if (m.geometry) m.geometry.dispose();
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      mats.forEach((mt) => mt && mt.dispose && mt.dispose());
+    }
+  });
+}
 
 function clearObstacles() {
-  for (const o of obstacles) scene.remove(o.group);
+  for (const o of obstacles) { scene.remove(o.group); disposeGroup(o.group); }
   obstacles.length = 0;
 }
 function resetRun() {
   clearObstacles();
-  distance = 0; score = 0; lastMilestone = 0;
-  speed = SPEED0;
+  score = 0; elapsed = 0; speed = 8; lastMilestone = 0;
   dinoY = 0; vy = 0; grounded = true;
-  duckBlend = 0; crashTimer = 0; crashSpin = 0;
-  dino.rotation.z = 0;
-  nextGap = 13; sinceSpawn = 0;
-  refreshScore();
+  sinceSpawn = 0; nextGap = 20; dieT = 0; shakeT = 0;
+  dino.rotation.z = 0; dino.position.y = 0;
+  bodyG.rotation.z = 0; bodyG.position.y = 0.95; bodyG.scale.y = 1;
+  headG.rotation.set(0, 0, 0); tailG.rotation.set(0, 0, 0);
+  legNear.rotation.z = 0; legFar.rotation.z = 0; armNear.rotation.z = 0; armFar.rotation.z = 0;
+  tongue.visible = false;
+  eyeNear.scale.set(1, 1, 1); eyeFar.scale.set(1, 1, 1);
+  refreshScoreUI();
 }
-function startRun() {
+function startRunning(jumpAfter) {
   ensureAudio();
+  bestAtRunStart = best;
+  newBestFlag = false;
   resetRun();
-  state = "playing";
-  setPanel("hidden");
-  pausedTag.classList.remove("show");
-  actionBtn.blur();
+  state = "running";
+  paused = false;
+  startHintEl.classList.add("hidden");
+  gameOverCard.classList.remove("show");
+  pauseCard.classList.remove("show");
+  sfx.start();
+  if (jumpAfter) doJump();
 }
-function gameOver() {
-  state = "gameover";
-  crashTimer = 0;
-  crashSpin = rand(2.2, 3.2) * (Math.random() < 0.5 ? -1 : 1);
-  sfx.crash();
-  puff(DINO_X + 0.6, Math.max(dinoY, 0) + 1, 0, 0.5, 12, 2.6);
-  if (score > best) {
-    best = Math.floor(score);
-    try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ }
-  }
-  refreshScore();
-  setTimeout(() => { if (state === "gameover") setPanel("gameover"); }, 650);
+function doJump() {
+  if (state !== "running" || !grounded) return;
+  duckAir = false;   // holding duck from the ground must not cripple the jump
+  vy = JUMP_V;
+  grounded = false;
+  sfx.jump();
+  dustPuff(DINO_X - 0.2, 0.06, 0, 4);
 }
-function togglePause() {
-  if (state === "playing") { state = "paused"; pausedTag.classList.add("show"); }
-  else if (state === "paused") { state = "playing"; pausedTag.classList.remove("show"); ensureAudio(); }
-}
-
-/* ---------- spawning ---------- */
 function spawnObstacle() {
-  const r = Math.random();
-  const pteraChance = score > 120 ? 0.3 : score > 40 ? 0.16 : 0;
+  const wantPtero = score > 80 && Math.random() < 0.22;
   let ob;
-  if (r < pteraChance) {
-    const p = makePtera();
-    const heights = [0.95, 1.0, 1.95, 2.55];
-    const cy = heights[Math.floor(Math.random() * heights.length)];
-    p.group.position.set(16, cy, 0);
-    ob = { ...p, kind: "ptera", cy, phase: rand(0, 6) };
+  if (wantPtero) {
+    const p = makePtero();
+    const yBase = 1.42;
+    p.group.rotation.y = Math.PI;   // face the direction of travel (-X, beak first)
+    p.group.position.set(27, yBase, 0);
+    scene.add(p.group);
+    ob = { group: p.group, kind: "ptero", w: p.w, h: p.h, yBase, speedMul: 1.18, flapPhase: rand(0, 6), wingNear: p.wingNear, wingFar: p.wingFar, passed: false };
   } else {
-    const kind = r < 0.45 ? "small" : r < 0.75 ? "large" : "cluster";
-    const c = makeCactus(kind);
-    c.group.position.set(16, 0, 0);
-    c.group.rotation.y = rand(-0.12, 0.12);
-    ob = { ...c, kind: "cactus" };
+    const type = Math.floor(rand(0, 4));
+    const c = makeCactus(type);
+    c.group.position.set(27, 0, 0);
+    c.group.rotation.y = rand(-0.06, 0.06);
+    scene.add(c.group);
+    ob = { group: c.group, kind: "cactus", w: c.w, h: c.h, yBase: 0, speedMul: 1, passed: false };
   }
-  scene.add(ob.group);
   obstacles.push(ob);
-  // gap scales with speed so reaction time stays fair but tightening
-  nextGap = Math.max(6.5, speed * 0.9) + rand(3.5, 8);
+  nextGap = speed * rand(1.15, 1.95) + rand(6, 12);
   sinceSpawn = 0;
 }
+function die() {
+  state = "dying";
+  dieT = 0; shakeT = 0.55; deathY0 = dinoY;
+  vy = Math.min(vy, 2);
+  sfx.crash();
+  flashEl.classList.add("on");
+  setTimeout(() => flashEl.classList.remove("on"), 60);
+  // burst of stars / debris
+  const cx = DINO_X + 0.5, cy = dinoY + 1.1;
+  const cols = [0xffd23f, 0xff6b4a, 0xffffff, 0x8a9a8b];
+  for (let i = 0; i < 18; i++) {
+    const a = rand(0, Math.PI * 2), sp = rand(1.5, 4.5);
+    spawnParticle(
+      new THREE.Vector3(cx, cy, rand(-0.2, 0.3)),
+      new THREE.Vector3(Math.cos(a) * sp, Math.abs(Math.sin(a)) * sp + 1.5, rand(-1.5, 1.5)),
+      rand(0.5, 1.0), rand(0.07, 0.16), cols[i % cols.length], -7, rand(-6, 6)
+    );
+  }
+  newBestFlag = Math.floor(score) > bestAtRunStart && score > 0;
+  if (score > best) { best = Math.floor(score); saveBest(); }
+  refreshScoreUI();
+}
+function showGameOver() {
+  state = "over";
+  finalScoreEl.textContent = pad(score);
+  bestScoreEl.textContent = pad(best);
+  newBestEl.textContent = newBestFlag ? "★ NEW BEST! ★" : "";
+  gameOverCard.classList.add("show");
+}
 
-/* ---------- input ---------- */
+/* ============================================================
+   INPUT
+   ============================================================ */
 function pressJump() {
   ensureAudio();
-  if (state === "ready" || state === "gameover") { startRun(); return; }
-  if (state !== "playing") return;
-  if (grounded) {
-    vy = 12.2; grounded = false; jumpCutDone = false;
-    sfx.jump();
-    puff(DINO_X, 0.05, 0, 0.25, 4, 1);
-  }
+  if (paused) { setPaused(false); return; }
+  if (state === "ready") startRunning(true);
+  else if (state === "over") startRunning(true);
+  else if (state === "running") doJump();
 }
-function releaseJump() {
-  if (state === "playing" && !grounded && !jumpCutDone && vy > 5) {
-    vy = 5; jumpCutDone = true;
-  }
+function setDuckSource(src, on) {
+  const was = duckHeld;
+  if (on) duckSources.add(src); else duckSources.delete(src);
+  duckHeld = duckSources.size > 0;
+  if (on && !was && state === "running" && !grounded) { duckAir = true; sfx.duck(); }
+  if (!duckHeld) duckAir = false;
 }
-function setDuck(down) {
-  if (down && state === "playing" && grounded) sfx.duck();
-  duckHeld = down;
+function clearDuck() { duckSources.clear(); duckHeld = false; duckAir = false; }
+function setPaused(on) {
+  if (state !== "running" && on) on = false;
+  paused = on;
+  pauseCard.classList.toggle("show", paused);
+  if (!paused) ensureAudio();
 }
-const JUMP_KEYS = new Set(["Space", "ArrowUp", "KeyW"]);
-const DUCK_KEYS = new Set(["ArrowDown", "KeyS"]);
 
 window.addEventListener("keydown", (e) => {
-  if (JUMP_KEYS.has(e.code) || DUCK_KEYS.has(e.code)) e.preventDefault();
+  if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
-  ensureAudio();
-  if (JUMP_KEYS.has(e.code)) pressJump();
-  else if (DUCK_KEYS.has(e.code)) setDuck(true);
-  else if (e.code === "KeyP" || e.code === "Escape") togglePause();
-  else if (e.code === "KeyR") { if (state !== "ready") startRun(); }
-  else if (e.code === "KeyM") {
-    muted = !muted;
-    try { localStorage.setItem("dino3d-muted", muted ? "1" : "0"); } catch (err) { /* ignore */ }
-  }
+  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") pressJump();
+  else if (e.code === "Enter") { if (state === "over" || state === "ready") pressJump(); }
+  else if (e.code === "ArrowDown" || e.code === "KeyS") setDuckSource("key", true);
+  else if (e.code === "KeyP" || e.code === "Escape") setPaused(!paused);
+  else if (e.code === "KeyM") toggleMute();
 });
 window.addEventListener("keyup", (e) => {
-  if (JUMP_KEYS.has(e.code)) releaseJump();
-  else if (DUCK_KEYS.has(e.code)) setDuck(false);
+  // every jump is a full jump on keyboard, mouse and touch alike — no release-cut surprises
+  if (e.code === "ArrowDown" || e.code === "KeyS") setDuckSource("key", false);
 });
-canvas.addEventListener("pointerdown", (e) => {
-  if (e.pointerType === "mouse" && e.button !== 0) return;
-  pressJump();
-});
-canvas.addEventListener("pointerup", releaseJump);
-canvas.addEventListener("pointercancel", () => { releaseJump(); setDuck(false); });
-actionBtn.addEventListener("click", (e) => { e.stopPropagation(); startRun(); });
+// click / tap the scene to jump
+canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); pressJump(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { clearDuck(); if (state === "running") setPaused(true); } });
+window.addEventListener("blur", clearDuck);
+// keep focused buttons from being re-triggered by a stray Enter later
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("button"); if (b) b.blur(); });
 
-function bindHold(el, down, up) {
-  el.addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); down(); });
-  el.addEventListener("pointerup", (e) => { e.stopPropagation(); up(); });
-  el.addEventListener("pointerleave", up);
-  el.addEventListener("pointercancel", up);
+const soundBtn = document.getElementById("soundBtn");
+function toggleMute() {
+  muted = !muted;
+  soundBtn.textContent = muted ? "✕" : "♪";
+  soundBtn.style.opacity = muted ? "0.55" : "1";
+  if (!muted) ensureAudio();
 }
-bindHold(document.getElementById("jumpBtn"), pressJump, releaseJump);
-bindHold(document.getElementById("duckBtn"), () => setDuck(true), () => setDuck(false));
+soundBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMute(); });
+document.getElementById("pauseBtn").addEventListener("click", (e) => { e.stopPropagation(); ensureAudio(); setPaused(!paused); });
+document.getElementById("restartBtn").addEventListener("click", (e) => { e.stopPropagation(); startRunning(true); });
+document.getElementById("resumeBtn").addEventListener("click", (e) => { e.stopPropagation(); setPaused(false); });
 
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && state === "playing") togglePause();
-});
-window.addEventListener("blur", () => { if (state === "playing") togglePause(); });
-
-/* ---------- per-frame updates ---------- */
-function updateDino(dt) {
-  const ducking = duckHeld && state === "playing";
-  const targetBlend = ducking ? 1 : 0;
-  duckBlend += (targetBlend - duckBlend) * Math.min(1, dt * 14);
-
-  if (state === "playing") {
-    if (!grounded) {
-      const g = duckHeld ? 68 : 30;
-      vy -= g * dt;
-      if (vy < -26) vy = -26;
-      dinoY += vy * dt;
-      if (dinoY <= 0) {
-        dinoY = 0; vy = 0; grounded = true;
-        sfx.land();
-        puff(DINO_X, 0.05, 0, 0.4, 6, 1.4);
-      }
-    }
-    runPhase += dt * (4 + speed * 1.05) * (grounded ? 1 : 0.25);
-    dustTimer -= dt;
-    if (grounded && dustTimer <= 0) {
-      dustTimer = duckHeld ? 0.16 : 0.07;
-      puff(DINO_X - 0.4, 0.05, rand(-0.3, 0.3), 0.15, 1, 0.8);
-    }
-  } else if (state === "ready") {
-    runPhase += dt * 2.2; // gentle idle sway
-  }
-
-  // pose: run cycle / airborne tuck / duck / crash tip
-  const airborne = !grounded && state === "playing";
-  const swing = Math.sin(runPhase) * 0.95;
-  if (state === "gameover") {
-    dino.rotation.z = THREE.MathUtils.clamp(dino.rotation.z + crashSpin * dt, -Math.PI / 2, Math.PI / 2);
-    legNear.rotation.z *= 0.9; legFar.rotation.z *= 0.9;
-  } else if (airborne) {
-    legNear.rotation.z += ((-0.55) - legNear.rotation.z) * Math.min(1, dt * 10);
-    legFar.rotation.z += (0.45 - legFar.rotation.z) * Math.min(1, dt * 10);
-  } else if (state === "playing" || state === "ready") {
-    legNear.rotation.z = swing * (state === "ready" ? 0.12 : 1);
-    legFar.rotation.z = -swing * (state === "ready" ? 0.12 : 1);
-  }
-
-  const bob = state === "playing" && grounded ? Math.abs(Math.sin(runPhase)) * 0.09 : 0;
-  const breathe = state === "ready" ? Math.sin(time * 2.1) * 0.045 : 0;
-  bodyG.position.y = dinoY + bob + breathe - duckBlend * 0.52;
-  bodyG.rotation.z = -duckBlend * 0.13 + (airborne ? THREE.MathUtils.clamp(vy * 0.012, -0.18, 0.22) : 0);
-  headG.position.set(0.92 + duckBlend * 0.42, 1.92 + breathe - duckBlend * 0.72, 0);
-  headG.rotation.z = -duckBlend * 0.22 + (state === "ready" ? Math.sin(time * 1.4) * 0.05 : 0);
-  armG.rotation.z = airborne ? -0.7 : Math.sin(runPhase) * 0.3 - duckBlend * 0.5;
-  tailSegs.forEach((s, i) => { s.rotation.z = 0.35 + i * 0.18 + Math.sin(time * 6 - i) * 0.06 + duckBlend * 0.25; });
-
-  dino.position.y = 0;
-
-  // blink
-  blinkTimer -= dt;
-  if (blinkTimer < -0.12) blinkTimer = rand(1.6, 4);
-  const blink = blinkTimer < 0 ? 0.12 : 1;
-  eyeWhite.scale.y = blink;
-  pupil.scale.y = blink;
+// touch buttons (hold ▼ to duck / fast-fall, tap ▲ to jump)
+function bindTouchBtn(id, down, up) {
+  const el = document.getElementById(id);
+  const start = (e) => { e.preventDefault(); e.stopPropagation(); el.classList.add("active"); down(); };
+  const end = (e) => { e.preventDefault(); el.classList.remove("active"); if (up) up(); };
+  el.addEventListener("pointerdown", start);
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointerleave", end);
+  el.addEventListener("pointercancel", end);
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
 }
+bindTouchBtn("jumpBtn", () => pressJump(), null);
+bindTouchBtn("duckBtn", () => { ensureAudio(); if (state === "ready") startRunning(false); setDuckSource("btn", true); }, () => setDuckSource("btn", false));
 
-function updateWorld(dt, scrollSpeed) {
-  const move = scrollSpeed * dt;
-  groundTex.offset.x -= move * (14 / 70);
-  for (const L of layers) {
-    L.item.position.x -= move * L.factor;
-    if (L.item.position.x < -20) L.item.position.x += rand(36, 44);
-  }
-  sunDisc.position.x = 10 - (distance * 0.004) % 6;
+/* ---------- resize ---------- */
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  const aspect = w / h;
+  camera.aspect = aspect;
+  // Widen the lens + pull back on narrow/portrait screens so the dino
+  // (left) and the next obstacle (right) are both in frame.
+  baseFov = aspect < 0.8 ? 80 : aspect < 1.2 ? 68 : 60;
+  camera.fov = baseFov;
+  const tanHalf = Math.tan(THREE.MathUtils.degToRad(baseFov / 2));
+  camDist = clamp(7.6 / (tanHalf * aspect), 8.8, 26);
+  CAM_LOOK.x = aspect < 1.2 ? 0.6 : 1.5;
+  camera.updateProjectionMatrix();
 }
+window.addEventListener("resize", resize);
+resize();
 
-function updateObstacles(dt) {
-  const hitH = THREE.MathUtils.lerp(2.55, 1.45, duckBlend);
-  const dBottom = dinoY + 0.12;
-  const dTop = dinoY + hitH - 0.1;
-  const dFront = DINO_X + THREE.MathUtils.lerp(1.3, 1.75, duckBlend);
-  const dBack = DINO_X - 0.95;
-
-  for (let i = obstacles.length - 1; i >= 0; i--) {
-    const o = obstacles[i];
-    o.group.position.x -= speed * dt;
-    if (o.kind === "ptera") {
-      o.phase += dt * 16;
-      const flap = Math.sin(o.phase) * 0.75;
-      o.wingNear.rotation.x = -flap;
-      o.wingFar.rotation.x = flap;
-      o.group.position.y = o.cy + Math.sin(time * 2 + o.phase * 0.1) * 0.08;
-      o.group.rotation.z = Math.sin(o.phase * 0.5) * 0.05;
-    }
-    const x = o.group.position.x;
-    if (x < -16) {
-      scene.remove(o.group);
-      obstacles.splice(i, 1);
-      continue;
-    }
-    if (state !== "playing") continue;
-    let oBottom, oTop;
-    if (o.kind === "ptera") { oBottom = o.group.position.y - 0.38; oTop = o.group.position.y + 0.45; }
-    else { oBottom = 0; oTop = o.h; }
-    const overlapX = x + o.w / 2 - 0.1 > dBack && x - o.w / 2 + 0.1 < dFront;
-    const overlapY = oBottom < dTop - 0.08 && oTop > dBottom + 0.08;
-    if (overlapX && overlapY) {
-      gameOver();
-      return;
-    }
-  }
-  for (const p of dustPool) {
-    if (p.life <= 0) continue;
-    p.life -= dt;
-    if (p.life <= 0) { p.m.visible = false; continue; }
-    p.m.position.x += (p.vx - speed * 0.35) * dt;
-    p.m.position.y += p.vy * dt;
-    p.vy -= dt * 1.2;
-    const k = p.life / p.maxLife;
-    p.mat.opacity = 0.75 * k;
-    p.m.scale.multiplyScalar(1 + dt * 1.6);
-  }
-}
-
-function updateScore(dt) {
-  distance += speed * dt;
-  const prev = score;
-  score = distance / 6;
-  if (Math.floor(score / 100) > lastMilestone) {
-    lastMilestone = Math.floor(score / 100);
-    sfx.milestone();
-    scoreEl.classList.remove("flash");
-    void scoreEl.offsetWidth;
-    scoreEl.classList.add("flash");
-  }
-  if (Math.floor(score) !== Math.floor(prev)) refreshScore();
-}
-
-/* ---------- main loop ---------- */
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
 const clock = new THREE.Clock();
-function animate() {
-  const dt = Math.min(clock.getDelta(), 0.05);
-  time += dt;
+let worldT = 0;
 
-  if (state === "playing") {
-    speed = Math.min(SPEED_MAX, speed + ACCEL * dt);
+function animateDino(dt, t) {
+  const running = state === "running";
+  const ducking = duckHeld && grounded && running;
+
+  blinkTimer -= dt;
+  if (blinkTimer <= 0) { blinking = 0.14; blinkTimer = rand(2.2, 4.2); }
+  if (blinking > 0) blinking -= dt;
+  const eyeSY = (state === "dying" || state === "over") ? 0.12 : (blinking > 0 ? 0.1 : 1);
+  eyeNear.scale.y = eyeSY; eyeFar.scale.y = eyeSY;
+
+  if (state === "dying" || state === "over") {
+    // tip face-first into the dirt, pivoting at the hips so the head lands on (not under) the ground
+    const k = clamp(dieT * 2.2, 0, 1);
+    const ease = 1 - Math.pow(1 - k, 3);
+    dino.position.y = deathY0 * (1 - ease);
+    bodyG.rotation.z = -1.05 * ease;
+    bodyG.position.y = 0.95 + 0.17 * ease + Math.sin(ease * Math.PI) * 0.06;
+    headG.rotation.z = -0.25 * ease;
+    legNear.rotation.z = 0.7 * ease; legFar.rotation.z = -0.4 * ease;
+    armNear.rotation.z = -0.8 * ease; armFar.rotation.z = 0.5 * ease;
+    tailG.rotation.y = 0.3 * Math.sin(t * 3) * (1 - ease);
+    return;
+  }
+
+  dino.position.y = dinoY;
+  if (!running) {
+    // idle: breathing + looking around
+    const br = Math.sin(t * 2.2);
+    bodyG.scale.y = 1 + br * 0.025;
+    bodyG.rotation.z = Math.sin(t * 0.9) * 0.03;
+    headG.rotation.z = Math.sin(t * 0.7) * 0.06;
+    headG.rotation.y = Math.sin(t * 0.45) * 0.18;
+    tailG.rotation.y = Math.sin(t * 1.6) * 0.18;
+    legNear.rotation.z = 0; legFar.rotation.z = 0;
+    armNear.rotation.z = Math.sin(t * 2.2) * 0.08 - 0.1;
+    armFar.rotation.z = -armNear.rotation.z;
+    bodyG.position.y = 0.95 + br * 0.015;
+    return;
+  }
+  bodyG.scale.y = 1;
+
+  // running gait
+  const gaitSpeed = ducking ? 20 : 13 + speed * 0.55;
+  if (grounded) runPhase += dt * gaitSpeed;
+  const swing = Math.sin(runPhase);
+
+  if (!grounded) {
+    // tuck legs, reach arms forward a touch
+    legNear.rotation.z = lerp(legNear.rotation.z, 0.55, 0.25);
+    legFar.rotation.z = lerp(legFar.rotation.z, -0.35, 0.25);
+    armNear.rotation.z = lerp(armNear.rotation.z, -0.5, 0.2);
+    armFar.rotation.z = lerp(armFar.rotation.z, 0.3, 0.2);
+  } else {
+    legNear.rotation.z = swing * 0.95;
+    legFar.rotation.z = -swing * 0.95;
+    armNear.rotation.z = -swing * 0.45 - 0.15;
+    armFar.rotation.z = swing * 0.45 - 0.15;
+  }
+
+  const bobF = ducking ? 26 : 15;
+  const bob = grounded ? Math.abs(Math.sin(runPhase)) * (ducking ? 0.035 : 0.07) : 0;
+  const targetBodyY = (ducking ? 0.6 : 0.95) + bob;
+  bodyG.position.y = lerp(bodyG.position.y, targetBodyY, 0.45);
+
+  const targetTilt = ducking ? -0.24 : (!grounded ? (vy > 0 ? 0.1 : -0.14) : Math.sin(runPhase * 2) * 0.025);
+  bodyG.rotation.z = lerp(bodyG.rotation.z, targetTilt, 0.3);
+
+  headG.rotation.z = lerp(headG.rotation.z, ducking ? -0.32 : (grounded ? Math.sin(runPhase * 2 + 1) * 0.05 : -0.06), 0.3);
+  headG.rotation.y = lerp(headG.rotation.y, 0, 0.2);
+  tailG.rotation.y = Math.sin(runPhase * 0.5) * (ducking ? 0.12 : 0.22);
+  tailG.rotation.z = ducking ? 0.28 : 0.05;
+}
+
+function stepGame(dt) {
+  worldT += dt;
+  flapT += dt;
+
+  // clouds always drift, even on the start screen
+  const worldSpeed = state === "running" ? speed : state === "dying" ? speed * Math.max(0, 1 - dieT * 3) : 0;
+  for (const s of scrollers) {
+    // far scenery (clouds / mountains) also drifts gently on the start screen
+    const drift = s.factor < 0.5 ? 0.9 : 0;
+    s.obj.position.x -= (worldSpeed * s.factor + drift) * dt;
+    if (s.obj.position.x < s.minX) s.obj.position.x += (s.maxX - s.minX);
+  }
+
+  if (state === "running") {
+    elapsed += dt;
+    speed = Math.min(21, 8 + elapsed * 0.15);
+    score += speed * dt * 3.2;
+    const mile = Math.floor(score / 100);
+    if (mile > lastMilestone) {
+      lastMilestone = mile;
+      sfx.milestone();
+      scorecardEl.classList.remove("blink"); void scorecardEl.offsetWidth; scorecardEl.classList.add("blink");
+      if (score > best) { best = Math.floor(score); saveBest(); }
+    }
+    refreshScoreUI();
+
+    // vertical physics
+    const gravMul = duckAir ? 3.4 : 1;
+    const wasGrounded = grounded;
+    vy += GRAV * dt * gravMul;
+    if (duckAir && vy < -21) vy = -21;
+    dinoY += vy * dt;
+    if (dinoY <= 0) {
+      dinoY = 0;
+      if (!wasGrounded && vy < -2) { sfx.land(); dustPuff(DINO_X, 0.05, 0, 6); }
+      vy = 0; grounded = true; duckAir = false;
+    } else grounded = false;
+
+    // feet dust while running
+    dustTimer -= dt;
+    if (grounded && dustTimer <= 0) { dustPuff(DINO_X - 0.5, 0.05, rand(-0.2, 0.2), 2); dustTimer = 0.07; }
+
+    // spawning
     sinceSpawn += speed * dt;
     if (sinceSpawn >= nextGap) spawnObstacle();
-    updateWorld(dt, speed);
-    updateDino(dt);
-    updateObstacles(dt);
-    if (state === "playing") updateScore(dt);
+
+    // move obstacles + collide
+    const hb = dinoHitbox();
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.group.position.x -= speed * o.speedMul * dt;
+      if (o.kind === "ptero") {
+        o.group.position.y = o.yBase + Math.sin(flapT * 5.5 + o.flapPhase) * 0.09;
+        o.group.rotation.z = Math.sin(flapT * 5.5 + o.flapPhase + 0.6) * 0.07;
+        const flap = Math.sin(flapT * 16 + o.flapPhase) * 0.6;
+        o.wingNear.rotation.x = flap;
+        o.wingFar.rotation.x = -flap;
+      }
+      if (o.group.position.x < -18) {
+        scene.remove(o.group);
+        disposeGroup(o.group);
+        obstacles.splice(i, 1);
+        continue;
+      }
+      if (!o.passed && o.group.position.x + o.w / 2 < DINO_X - hb.w / 2) o.passed = true;
+
+      const dx = Math.abs(o.group.position.x - DINO_X);
+      if (dx < (o.w / 2 + hb.w / 2) * 0.84) {
+        const oBottom = o.kind === "ptero" ? o.group.position.y - 0.28 : 0;
+        const oTop = o.kind === "ptero" ? o.group.position.y + o.h * 0.4 : o.h;
+        if (hb.bottom < oTop - 0.06 && hb.bottom + hb.h > oBottom + 0.06) {
+          die();
+          break;
+        }
+      }
+    }
+  } else if (state === "dying") {
+    dieT += dt;
+    // keep the world sliding to a stop behind the fallen dino
+    for (const o of obstacles) {
+      o.group.position.x -= worldSpeed * o.speedMul * dt;
+      if (o.kind === "ptero") {
+        const flap = Math.sin(flapT * 16 + o.flapPhase) * 0.6;
+        o.wingNear.rotation.x = flap; o.wingFar.rotation.x = -flap;
+      }
+    }
+    if (dieT > 0.75) { tongue.visible = true; showGameOver(); }
   } else if (state === "ready") {
-    updateWorld(dt, 0.7);
-    updateObstacles(dt);
-    updateDino(dt);
-  } else if (state === "gameover") {
-    updateWorld(dt, Math.max(0, speed - (crashTimer += dt) * 22));
-    updateObstacles(dt);
-    updateDino(dt);
+    speed = 8;
+    for (const o of obstacles) {
+      if (o.kind === "ptero") {
+        const flap = Math.sin(flapT * 16 + o.flapPhase) * 0.6;
+        o.wingNear.rotation.x = flap; o.wingFar.rotation.x = -flap;
+      }
+    }
   }
-  // paused: freeze everything (still render the frame)
-  renderer.render(scene, camera);
+
+  updateParticles(dt);
+  animateDino(dt, worldT);
+
+  // day/night rides along with distance (full cycle ≈ every 900 points, paused on menus)
+  if (state === "running" || state === "dying") updateSky((score / 900) % 1);
 }
-renderer.setAnimationLoop(animate);
+
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (!paused) stepGame(dt);
+
+  // camera: gentle bob, follows the hop a little, kicks FOV with speed, shakes on death
+  const speedKick = state === "running" ? (speed - 8) / 13 : 0;
+  const targetFov = baseFov + speedKick * 8;
+  if (Math.abs(camera.fov - targetFov) > 0.05) { camera.fov = lerp(camera.fov, targetFov, 0.06); camera.updateProjectionMatrix(); }
+
+  let sx = 0, sy = 0;
+  if (shakeT > 0) { shakeT -= dt; sx = rand(-1, 1) * shakeT * 0.35; sy = rand(-1, 1) * shakeT * 0.3; }
+  camera.position.set(
+    CAM_BASE.x + sx + Math.sin(worldT * 0.8) * 0.04,
+    CAM_BASE.y + sy + dinoY * 0.18 + Math.sin(worldT * 1.3) * 0.03,
+    camDist
+  );
+  camera.lookAt(CAM_LOOK.x, CAM_LOOK.y + dinoY * 0.22, 0);
+  renderer.render(scene, camera);
+});
+
+updateSky(0.05);
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
-  "title": "Skyline Drift",
-  "description": "Skyline Drift — a pocket 3D flight sim in three.js. Cruise a sunny archipelago and thread all 12 golden rings. One self-contained file, fully offline.",
+  "title": "Skyline Island",
+  "description": "Skyline Island — a pocket 3D prop-plane flight sim in three.js. Take off from the island runway, thread all 10 golden rings, and land back down. One self-contained file, fully offline.",
   "prompt": "i'm on a plane with no wifi and bored. can you build me a simple flight sim?",
   "date": "2026-12-11",
   "type": "game",
@@ -17,24 +17,24 @@
   "token_usage": {
     "runs": [
       {
-        "run": "muse-ember-flight-sim__39fjmpn",
+        "run": "muse-ember-flight-sim__x7ggJ5x",
         "model": "muse-ember-1.1",
-        "steps": 32,
-        "input": 1546124,
-        "cached_input": 1151908,
-        "fresh_input": 394216,
-        "output": 60511,
-        "total": 1606635
+        "steps": 60,
+        "input": 4715569,
+        "cached_input": 3644072,
+        "fresh_input": 1071497,
+        "output": 142587,
+        "total": 4858156
       }
     ],
     "totals": {
-      "steps": 32,
-      "input": 1546124,
-      "cached_input": 1151908,
-      "fresh_input": 394216,
-      "output": 60511,
-      "total": 1606635
+      "steps": 60,
+      "input": 4715569,
+      "cached_input": 3644072,
+      "fresh_input": 1071497,
+      "output": 142587,
+      "total": 4858156
     }
   },
-  "duration": "6:17"
+  "duration": "14:50"
 }

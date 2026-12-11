@@ -89,7 +89,7 @@ RUN chmod +x /opt/harbor-acp-tools/uv \
  && UV_PYTHON_INSTALL_DIR=/opt/harbor-acp-python /opt/harbor-acp-tools/uv python install 3.12 \
  && UV_PYTHON_INSTALL_DIR=/opt/harbor-acp-python /opt/harbor-acp-tools/uv venv --python 3.12 /opt/harbor-acp-venv \
  && /opt/harbor-acp-tools/uv pip install --python /opt/harbor-acp-venv/bin/python agent-client-protocol==0.12.1 \
- && /opt/harbor-acp-tools/uv tool install microharness==0.6.1
+ && /opt/harbor-acp-tools/uv tool install microharness==0.7.1
 ENV PATH="/root/.local/bin:${PATH}" """
 
 

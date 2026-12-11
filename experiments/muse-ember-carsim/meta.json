@@ -1,6 +1,6 @@
 {
-  "title": "Sunset Drive",
-  "description": "Sunset Drive — a tiny offline 3D car sim in three.js. Collect 12 golden rings, drift the corners, and jump the ramp. One self-contained file, fully offline.",
+  "title": "Skyline Run",
+  "description": "Skyline Run — an offline 3D coastal highway car sim in three.js. Dodge traffic, collect coins, chain near-misses, and toggle camera, headlights, or time of day. One self-contained file, fully offline.",
   "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
   "date": "2026-12-11",
   "type": "game",
@@ -17,24 +17,24 @@
   "token_usage": {
     "runs": [
       {
-        "run": "muse-ember-carsim__jrcjpB2",
+        "run": "muse-ember-carsim__sSvrV4T",
         "model": "muse-ember-1.1",
-        "steps": 10,
-        "input": 54303,
-        "cached_input": 13520,
-        "fresh_input": 40783,
-        "output": 14415,
-        "total": 68718
+        "steps": 40,
+        "input": 2198084,
+        "cached_input": 1457700,
+        "fresh_input": 740384,
+        "output": 125595,
+        "total": 2323679
       }
     ],
     "totals": {
-      "steps": 10,
-      "input": 54303,
-      "cached_input": 13520,
-      "fresh_input": 40783,
-      "output": 14415,
-      "total": 68718
+      "steps": 40,
+      "input": 2198084,
+      "cached_input": 1457700,
+      "fresh_input": 740384,
+      "output": 125595,
+      "total": 2323679
     }
   },
-  "duration": "1:07"
+  "duration": "18:45"
 }
