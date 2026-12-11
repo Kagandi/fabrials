@@ -1,11 +1,12 @@
 {
-  "title": "Dino Dash 3D",
-  "description": "A sunset-desert 3D dinosaur runner built with three.js \u2014 jump the cacti, duck the pterodactyls, and chase the high score. One self-contained file, fully offline.",
+  "title": "Dino 3D Runner",
+  "description": "Dino 3D Runner — an offline low-poly 3D endless runner inspired by the Chrome dino game in three.js. Jump cacti, duck pterodactyls, and chase high scores across day/night cycles. One self-contained file, fully offline.",
   "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
   "date": "2026-12-11",
   "type": "game",
   "tags": [
     "one-shot",
+    "harbor",
     "three.js",
     "muse-ember-1.1",
     "microharness"
@@ -16,24 +17,24 @@
   "token_usage": {
     "runs": [
       {
-        "run": "acp_sess_77016d46498d_20261211_100029_10d1dd",
+        "run": "muse-ember-dino-3d__2DSQ2XB",
         "model": "muse-ember-1.1",
-        "steps": 15,
-        "input": 302688,
-        "cached_input": 141856,
-        "fresh_input": 160832,
-        "output": 19791,
-        "total": 322479
+        "steps": 38,
+        "input": 1615688,
+        "cached_input": 1155584,
+        "fresh_input": 460104,
+        "output": 90721,
+        "total": 1706409
       }
     ],
     "totals": {
-      "steps": 15,
-      "input": 302688,
-      "cached_input": 141856,
-      "fresh_input": 160832,
-      "output": 19791,
-      "total": 322479
+      "steps": 38,
+      "input": 1615688,
+      "cached_input": 1155584,
+      "fresh_input": 460104,
+      "output": 90721,
+      "total": 1706409
     }
   },
-  "duration": "8:27"
+  "duration": "8:35"
 }

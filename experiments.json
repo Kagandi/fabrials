@@ -1,35 +1,36 @@
 [
   {
     "slug": "muse-ember-dino-3d",
-    "title": "Dino Dash 3D",
-    "description": "A sunset-desert 3D dinosaur runner built with three.js — jump the cacti, duck the pterodactyls, and chase the high score. One self-contained file, fully offline.",
+    "title": "Dino 3D Runner",
+    "description": "Dino 3D Runner — an offline low-poly 3D endless runner inspired by the Chrome dino game in three.js. Jump cacti, duck pterodactyls, and chase high scores across day/night cycles. One self-contained file, fully offline.",
     "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
     "date": "2026-12-11",
     "type": "game",
     "badge": "",
     "tags": [
       "one-shot",
+      "harbor",
       "three.js",
       "muse-ember-1.1",
       "microharness"
     ],
-    "duration": "8:27",
+    "duration": "8:35",
     "url": "experiments/muse-ember-dino-3d/",
     "thumbnail": "experiments/muse-ember-dino-3d/cover.png",
     "usage": {
       "runs": 1,
-      "steps": 15,
-      "input": 302688,
-      "cached": 141856,
-      "fresh": 160832,
-      "output": 19791,
-      "total": 322479
+      "steps": 38,
+      "input": 1615688,
+      "cached": 1155584,
+      "fresh": 460104,
+      "output": 90721,
+      "total": 1706409
     }
   },
   {
     "slug": "muse-ember-flight-sim",
-    "title": "Skyline Drift",
-    "description": "Skyline Drift — a pocket 3D flight sim in three.js. Cruise a sunny archipelago and thread all 12 golden rings. One self-contained file, fully offline.",
+    "title": "Skyline Island",
+    "description": "Skyline Island — a pocket 3D prop-plane flight sim in three.js. Take off from the island runway, thread all 10 golden rings, and land back down. One self-contained file, fully offline.",
     "prompt": "i'm on a plane with no wifi and bored. can you build me a simple flight sim?",
     "date": "2026-12-11",
     "type": "game",
@@ -41,23 +42,23 @@
       "muse-ember-1.1",
       "microharness"
     ],
-    "duration": "6:17",
+    "duration": "14:50",
     "url": "experiments/muse-ember-flight-sim/",
     "thumbnail": "experiments/muse-ember-flight-sim/cover.png",
     "usage": {
       "runs": 1,
-      "steps": 32,
-      "input": 1546124,
-      "cached": 1151908,
-      "fresh": 394216,
-      "output": 60511,
-      "total": 1606635
+      "steps": 60,
+      "input": 4715569,
+      "cached": 3644072,
+      "fresh": 1071497,
+      "output": 142587,
+      "total": 4858156
     }
   },
   {
     "slug": "muse-ember-carsim",
-    "title": "Sunset Drive",
-    "description": "Sunset Drive — a tiny offline 3D car sim in three.js. Collect 12 golden rings, drift the corners, and jump the ramp. One self-contained file, fully offline.",
+    "title": "Skyline Run",
+    "description": "Skyline Run — an offline 3D coastal highway car sim in three.js. Dodge traffic, collect coins, chain near-misses, and toggle camera, headlights, or time of day. One self-contained file, fully offline.",
     "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
     "date": "2026-12-11",
     "type": "game",
@@ -69,17 +70,17 @@
       "muse-ember-1.1",
       "microharness"
     ],
-    "duration": "1:07",
+    "duration": "18:45",
     "url": "experiments/muse-ember-carsim/",
     "thumbnail": "experiments/muse-ember-carsim/cover.png",
     "usage": {
       "runs": 1,
-      "steps": 10,
-      "input": 54303,
-      "cached": 13520,
-      "fresh": 40783,
-      "output": 14415,
-      "total": 68718
+      "steps": 40,
+      "input": 2198084,
+      "cached": 1457700,
+      "fresh": 740384,
+      "output": 125595,
+      "total": 2323679
     }
   },
   {

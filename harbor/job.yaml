@@ -24,7 +24,7 @@ agents:
       registry_entry:
         id: microharness
         name: MicroHarness
-        version: 0.6.1
+        version: 0.7.1
         description: >-
           MicroHarness coding agent over ACP (default fabrials agent).
           Pre-installed in the task image at build time.
