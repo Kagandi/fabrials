@@ -1,0 +1,23 @@
+# /app — what you were given
+
+This container is the entire world for this run. It contains exactly:
+
+```
+README.md   this file
+output/     where your finished game goes (copy starter.html here first)
+starter.html  minimal starting page to copy into output/index.html
+@@VENDOR_TREE@@
+```
+
+@@LIBS_SECTION@@
+
+## Rules for the output
+
+- Everything that ships must be inside `output/`, relative to
+  `output/index.html`.
+- Plain static files only: no build step runs after you, no server code, no
+  `node_modules`, no dependencies to install.
+- No external URLs anywhere (no CDN, fonts, images, or API calls). The page
+  must work fully offline, apart from the provided libraries above.
+- Do not copy the files in `vendor/` into `output/`; import them in place.
+  The host packaging step rewrites those imports to the site's shared copy.

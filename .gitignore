@@ -12,3 +12,8 @@ node_modules/
 .env
 .env.*
 *.log
+
+# Harbor: generated per-run tasks (contain copies of assets/vendor/) and job results
+harbor/runs/
+jobs/
+__pycache__/

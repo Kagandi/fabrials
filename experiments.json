@@ -1,5 +1,32 @@
 [
   {
+    "slug": "muse-ember-dino-3d",
+    "title": "Dino Dash 3D",
+    "description": "A sunset-desert 3D dinosaur runner built with three.js — jump the cacti, duck the pterodactyls, and chase the high score. One self-contained file, fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+    "date": "2026-12-11",
+    "type": "game",
+    "badge": "",
+    "tags": [
+      "one-shot",
+      "three.js",
+      "muse-ember-1.1",
+      "microharness"
+    ],
+    "duration": "8:27",
+    "url": "experiments/muse-ember-dino-3d/",
+    "thumbnail": "experiments/muse-ember-dino-3d/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 15,
+      "input": 302688,
+      "cached": 141856,
+      "fresh": 160832,
+      "output": 19791,
+      "total": 322479
+    }
+  },
+  {
     "slug": "qwen4-35b-dino-splash",
     "title": "Dino Splash 3D",
     "description": "A bright low-poly dino runner across a sunlit desert. Jump the cacti, duck the pterodactyls, and chase a best score. Every mesh and sound effect is generated in code. Fully offline.",
