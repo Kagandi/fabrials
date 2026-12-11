@@ -1,0 +1,31 @@
+# Build request
+
+@@PROMPT@@
+
+## Workspace contract
+
+You are working in an isolated container. `/app` is all that exists for this
+task: there is no repository, no other experiment, and no network access to
+content hosts. Build from scratch against the prompt above.
+
+- Work in `/app/output/`. A starter page is at `/app/starter.html`: copy it
+  to `/app/output/index.html`, then replace it and add any sibling files
+  (JS, CSS, assets) next to it. Submitting the starter unmodified fails.
+- The finished artifact is exactly the contents of `/app/output/`, collected
+  after you finish. Nothing else you write is kept, and nothing outside
+  `/app/output/` is published.
+- Provided libraries live in `/app/vendor/` (see `/app/README.md`). Import
+  them with the paths given there. Do not copy them into `/app/output/` —
+  the host re-points those imports at the site's shared vendor copy when it
+  installs the artifact.
+@@IMPORT_RULES@@
+- The output must be fully static and self-contained: plain HTML/JS/CSS and
+  local assets only. No CDN scripts, no web fonts, no `fetch()` to external
+  URLs, no external images. External references fail verification.
+- Do not add `node_modules`, a lockfile, or package dependencies. If you use
+  npm locally to prototype, delete `node_modules` and inline or vendor what
+  the page needs into `/app/output/` as plain files.
+- Keep the artifact small (well under 50 MB total) and make sure
+  `/app/output/index.html` loads with no missing local files: every relative
+  `src`/`href`/import must resolve inside `/app/output/`, or to a provided
+  library via `../vendor/...` (the sibling `vendor/` directory).

@@ -1,0 +1,19 @@
+# Deliberately minimal environment: a JS runtime, standard CLI tools agents
+# expect, and /app containing ONLY the starter page, (empty) output dir, the
+# provided libraries (@@VENDOR_NOTE@@), and a README describing them. No repo
+# checkout, no other experiments, no tests, no solution — those never enter
+# the agent container.
+FROM node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+       ca-certificates curl git python3 \
+  && rm -rf /var/lib/apt/lists/*
+
+# app/ is staged by harbor/make_task.py: README.md, starter.html, output/
+# (empty; the agent builds here), and vendor/ with the pinned library files
+# copied from assets/vendor/.
+COPY app/ /app/
+@@MICROHARNESS_BLOCK@@
+
+WORKDIR /app

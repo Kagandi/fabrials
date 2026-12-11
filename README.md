@@ -55,7 +55,47 @@ The build also checks every local `src`/`href` and relative JS import, and warns
 about missing files — a missing `node_modules/...` target shows up immediately
 instead of as a blank game on the live site.
 
-## Adding an experiment
+## Adding an experiment (isolated, via Harbor)
+
+New experiments are generated inside an isolated Harbor task — a throwaway
+container containing only the prompt and the libraries the run may use (e.g.
+the pinned three.js from `assets/vendor/`), never the repo or previous
+experiments, so runs cannot copy a sibling experiment's solution. The
+default agent is **MicroHarness** (`muse-ember-1.1`, see `harbor/job.yaml`).
+
+**How to run** — one command does generate → run → keep the result:
+
+```sh
+python3 harbor/run_experiment.py --slug muse-ember-dino-3d \
+    --prompt-from experiments/qwen4-35b-dino-splash/meta.json \
+    --title "Dino Dash 3D" --tag three.js
+```
+
+That generates `harbor/runs/<slug>/`, runs it with `harbor/job.yaml`, and on
+a passing verdict installs the game into `experiments/<slug>/` — outside
+Harbor, served by this site like every other experiment — then rebuilds the
+index. A failing trial is not installed; it stays under `jobs/` for
+inspection (`--install-anyway` overrides, `--dry-run` prints the commands).
+
+Step by step, if you want control:
+
+```sh
+python3 harbor/make_task.py --slug muse-ember-dino-3d --lib three \
+    --prompt-from experiments/qwen4-35b-dino-splash/meta.json   # or --prompt "..."
+harbor run -c harbor/job.yaml --path harbor/runs/muse-ember-dino-3d
+python3 harbor/install_artifact.py --trial-dir jobs/<job>/<trial> \
+    --task-dir harbor/runs/muse-ember-dino-3d --title "Dino Dash 3D" --tag three.js
+```
+
+The installer also records the trial's token usage and duration into the
+experiment's `meta.json` (`token_usage` / `duration`, read from the Harbor
+trial result — input/cached/output tokens and agent wall-clock), which is
+what the token-usage bars on the cards display. Capture a 16:9 `cover.png`
+into the experiment folder afterwards, then `node scripts/build.mjs`.
+Full details, isolation guarantees, and the output contract:
+[`harbor/README.md`](harbor/README.md).
+
+Handmade experiments still work the old way:
 
 1. Copy `experiments/_template/` to `experiments/<slug>/` (the folder name is
    the URL, e.g. `experiments/word-game/` → `/word-game/`).

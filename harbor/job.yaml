@@ -1,0 +1,46 @@
+# Default Harbor job config for fabrials experiments.
+#
+# The default agent is MicroHarness (ACP), model muse-ember-1.1 — the same
+# setup the existing microharness runs use (~/.microharness/config.json
+# models map). Harbor's built-in `acp` agent launches it via a local ACP
+# registry entry; the binary itself is pre-installed into the task image at
+# build time by make_task.py (see MICROHARNESS_BLOCK in the Dockerfile
+# template), so the agent phase never needs github.com or astral.sh.
+#
+# `model_name` is the Harbor/ACP-facing alias; the MicroHarness `--model`
+# arg is the Vercel AI Gateway model id for the same model. Change both
+# together to run a different model.
+#
+# The API key is resolved from the host environment at run time
+# (${AI_GATEWAY_API_KEY}); harbor/run_experiment.py fills it from
+# ~/.microharness/auth.json when unset. Never commit a literal key here.
+schema_version: 2
+jobs_dir: jobs
+agents:
+  - name: acp
+    model_name: muse-ember-1.1
+    kwargs:
+      distribution_preference: local
+      registry_entry:
+        id: microharness
+        name: MicroHarness
+        version: 0.6.1
+        description: >-
+          MicroHarness coding agent over ACP (default fabrials agent).
+          Pre-installed in the task image at build time.
+        distribution:
+          local:
+            cmd: microharness
+            args:
+              - --acp
+              - --provider
+              - vercel
+              - --model
+              - meta/muse-ember-1.1
+              - --endpoint
+              - https://ai-gateway.vercel.sh/v1
+    env:
+      AI_GATEWAY_API_KEY: "${AI_GATEWAY_API_KEY}"
+    extra_allowed_hosts:
+      - ai-gateway.vercel.sh
+      - deb.debian.org
