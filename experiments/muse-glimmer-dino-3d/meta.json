@@ -1,0 +1,40 @@
+{
+  "title": "3D Dino Runner",
+  "description": "The classic Chrome dino in three.js. Dodge cacti, duck under birds, and keep the run going. One self-contained offline page.",
+  "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+  "date": "2026-12-19",
+  "type": "game",
+  "tags": [
+    "one-shot",
+    "harbor",
+    "three.js",
+    "muse-glimmer-1.5",
+    "microharness"
+  ],
+  "url": "",
+  "thumbnail": "cover.png",
+  "draft": false,
+  "token_usage": {
+    "runs": [
+      {
+        "run": "muse-glimmer-dino-3d__H5G8RSC",
+        "model": "Muse-Glimmer-1.5",
+        "steps": 15,
+        "input": 356692,
+        "cached_input": 320373,
+        "fresh_input": 36319,
+        "output": 25011,
+        "total": 381703
+      }
+    ],
+    "totals": {
+      "steps": 15,
+      "input": 356692,
+      "cached_input": 320373,
+      "fresh_input": 36319,
+      "output": 25011,
+      "total": 381703
+    }
+  },
+  "duration": "24:38"
+}
