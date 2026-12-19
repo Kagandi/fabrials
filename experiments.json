@@ -1,5 +1,89 @@
 [
   {
+    "slug": "muse-glimmer-dino-3d",
+    "title": "3D Dino Runner",
+    "description": "The classic Chrome dino in three.js. Dodge cacti, duck under birds, and keep the run going. One self-contained offline page.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple 3d version of the chrome dino game?",
+    "date": "2026-12-19",
+    "type": "game",
+    "badge": "",
+    "tags": [
+      "one-shot",
+      "harbor",
+      "three.js",
+      "muse-glimmer-1.5",
+      "microharness"
+    ],
+    "duration": "24:38",
+    "url": "experiments/muse-glimmer-dino-3d/",
+    "thumbnail": "experiments/muse-glimmer-dino-3d/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 15,
+      "input": 356692,
+      "cached": 320373,
+      "fresh": 36319,
+      "output": 25011,
+      "total": 381703
+    }
+  },
+  {
+    "slug": "muse-glimmer-carsim",
+    "title": "Plane Race",
+    "description": "Plane Race — a pocket 3D circuit with four rival drivers and a car that loves to drift. Race three laps or take a free drive, all in one self-contained offline page.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple car sim?",
+    "date": "2026-12-19",
+    "type": "game",
+    "badge": "",
+    "tags": [
+      "one-shot",
+      "harbor",
+      "three.js",
+      "muse-glimmer-1.5",
+      "microharness"
+    ],
+    "duration": "36:51",
+    "url": "experiments/muse-glimmer-carsim/",
+    "thumbnail": "experiments/muse-glimmer-carsim/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 15,
+      "input": 445387,
+      "cached": 403037,
+      "fresh": 42350,
+      "output": 40836,
+      "total": 486223
+    }
+  },
+  {
+    "slug": "muse-glimmer-flight-sim",
+    "title": "Skyglider",
+    "description": "Skyglider — a pocket 3D prop-plane flight sim in three.js. Take off, fly through the rings, and land. One self-contained file, fully offline.",
+    "prompt": "i'm on a plane with no wifi and bored. can you build me a simple flight sim?",
+    "date": "2026-12-19",
+    "type": "game",
+    "badge": "",
+    "tags": [
+      "one-shot",
+      "harbor",
+      "three.js",
+      "muse-glimmer-1.5",
+      "microharness"
+    ],
+    "duration": "30:33",
+    "url": "experiments/muse-glimmer-flight-sim/",
+    "thumbnail": "experiments/muse-glimmer-flight-sim/cover.png",
+    "usage": {
+      "runs": 1,
+      "steps": 13,
+      "input": 314289,
+      "cached": 283335,
+      "fresh": 30954,
+      "output": 33559,
+      "total": 347848
+    }
+  },
+  {
     "slug": "muse-ember-dino-3d",
     "title": "Dino 3D Runner",
     "description": "Dino 3D Runner — an offline low-poly 3D endless runner inspired by the Chrome dino game in three.js. Jump cacti, duck pterodactyls, and chase high scores across day/night cycles. One self-contained file, fully offline.",
