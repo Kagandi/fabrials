@@ -27,8 +27,10 @@ that start with `_` or `.`), sorts by date, and writes the root `index.html`.
 The GitHub Action in `.github/workflows/pages.yml` runs that on every push to
 `main` and deploys the result.
 
-The generated page includes tag filters and a small client-side search over
-titles, descriptions, prompts, and tags.
+The generated page includes tag filters, a small client-side search over
+titles, descriptions, prompts, and tags, and a **how to recreate** button that
+opens the `#how` dialog with the short Harbor + microharness recipe for running
+a prompt.
 
 ## Visual system
 

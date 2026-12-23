@@ -367,6 +367,7 @@ const build = async () => {
   const repoLink = site.repo
     ? ` · <a href="${escapeHtml(site.repo)}">source</a>`
     : "";
+  const cloneUrl = site.repo ? `${escapeHtml(site.repo)}.git` : "<repo-url>";
   const emptyState = count
     ? ""
     : `      <div class="empty">
@@ -399,7 +400,12 @@ const build = async () => {
         <img src="assets/icon.svg" alt="" width="42" height="42">
         <span>${escapeHtml(site.title)}</span>
       </a>
-      <span class="status"><span class="gem" aria-hidden="true"></span>schematic log</span>
+      <span class="masthead-actions">
+        <span class="status"><span class="gem" aria-hidden="true"></span>schematic log</span>
+        <button class="how-trigger" id="how-trigger" type="button" aria-haspopup="dialog" aria-controls="how-dialog">
+          <span class="how-mark" aria-hidden="true">?</span>how to recreate
+        </button>
+      </span>
     </div>
     <p class="tagline">${escapeHtml(site.tagline ?? "")}</p>
   </header>
@@ -429,6 +435,38 @@ ${emptyState}
     <p>Built with a tiny script${repoLink}</p>
     <p>prompt → artifact · one shot</p>
   </footer>
+
+  <dialog class="how-dialog" id="how-dialog" aria-labelledby="how-title">
+    <div class="how-shell">
+      <header class="how-head">
+        <div>
+          <p class="how-kicker">run your own</p>
+          <h2 id="how-title">Try an experiment yourself</h2>
+        </div>
+        <button class="how-close" type="button" aria-label="Close">&times;</button>
+      </header>
+      <div class="how-body">
+        <p class="how-lead">Experiments start as one prompt run through <a href="https://github.com/Kagandi/microharness" target="_blank" rel="noreferrer">microharness</a> in a fresh Harbor container. Clone the repo and run your own:</p>
+        <ol class="how-steps">
+          <li>
+            <h3><span>01</span>Clone &amp; install</h3>
+            <pre class="how-code"><code>git clone ${cloneUrl}
+cd fabrials
+uv tool install harbor</code></pre>
+            <p>Docker must be running; the task image pre-installs microharness.</p>
+          </li>
+          <li>
+            <h3><span>02</span>Run</h3>
+            <pre class="how-code"><code>python3 harbor/run_experiment.py --slug my-game \\
+  --prompt "i'm on a plane with no wifi and bored. can you build me a simple car sim?" \\
+  --title "My Game" --tag three.js</code></pre>
+            <p><code>harbor/job.yaml</code> is just an example — point it at any local model (Ollama, vLLM) or hosted subscription (OpenAI, Anthropic, OpenRouter, …). Or run the task directly with <code>harbor run --path harbor/runs/&lt;slug&gt; --agent &lt;agent&gt; --model &lt;model&gt;</code>.</p>
+          </li>
+        </ol>
+        <p class="how-outro">Each run starts from the prompt and provided libraries only; passing results land in <code>experiments/&lt;slug&gt;/</code>, failed ones stay in <code>jobs/&lt;job&gt;/&lt;trial&gt;/</code> (<code>artifacts/game/index.html</code>). Full details in <code>harbor/README.md</code>.</p>
+      </div>
+    </div>
+  </dialog>
 
   <script>
     (() => {
@@ -479,6 +517,38 @@ ${emptyState}
           apply();
         }
       });
+
+      const howDialog = document.querySelector("#how-dialog");
+      const howTrigger = document.querySelector("#how-trigger");
+      if (howDialog && howTrigger) {
+        const lockScroll = () => {
+          document.documentElement.style.overflow = howDialog.open ? "hidden" : "";
+        };
+        const syncHash = (open) => {
+          const url = new URL(location.href);
+          if (open) url.hash = "how";
+          else if (url.hash === "#how") url.hash = "";
+          history.replaceState(null, "", url);
+        };
+        const openHow = () => {
+          if (typeof howDialog.showModal === "function") howDialog.showModal();
+          else howDialog.setAttribute("open", "");
+          lockScroll();
+        };
+        howTrigger.addEventListener("click", () => {
+          openHow();
+          syncHash(true);
+        });
+        howDialog.querySelector(".how-close")?.addEventListener("click", () => howDialog.close());
+        howDialog.addEventListener("click", (event) => {
+          if (event.target === howDialog) howDialog.close();
+        });
+        howDialog.addEventListener("close", () => {
+          lockScroll();
+          syncHash(false);
+        });
+        if (location.hash === "#how") openHow();
+      }
 
       apply();
     })();
